@@ -1,0 +1,150 @@
+[
+  {
+    "files": [
+      "waterfront-night.mp4"
+    ],
+    "title": "City architecture at Waterfront from Evening to Night",
+    "subject": "Toronto waterfront skyline, CN Tower and the moving reflections of the harbour after sunset.",
+    "location": "Toronto waterfront, Ontario",
+    "date": "2022-02-25",
+    "dateBasis": "Publication date shown on Pexels.",
+    "photographer": "Jim Desautels",
+    "source": "https://www.pexels.com/video/city-architecture-at-waterfront-from-evening-to-night-11300218/",
+    "sourceMedia": "https://videos.pexels.com/video-files/11300218/11300218-uhd_3840_2160_24fps.mp4",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Selected a continuous excerpt, removed any original audio and encoded a silent 24 fps H.264 copy for the interactive film. The viewport may crop the image.",
+    "sourceInSeconds": 9,
+    "sourceOutSeconds": 19,
+    "width": 1440,
+    "height": 810,
+    "sourceSha256": "ece9ceea2c525fc59bc984c70f3bc2ef5911d1c3d94dc19c04daa751fa395c2b"
+  },
+  {
+    "files": [
+      "streetcar-queens-quay.mp4"
+    ],
+    "title": "TTC 509 Harbourfront Streetcar on Queen’s Quay",
+    "subject": "A red Toronto streetcar passes the camera on route 509 Harbourfront.",
+    "location": "Queens Quay, Toronto (43.639067, −79.385776)",
+    "date": "2025-03-28",
+    "dateBasis": "Date supplied by the creator on Wikimedia Commons.",
+    "photographer": "Sky’s Trains",
+    "source": "https://commons.wikimedia.org/wiki/File:TTC_509_Harbourfront_Streetcar_on_Queen's_Quay_(March_2025)_001.webm",
+    "sourceMedia": "https://upload.wikimedia.org/wikipedia/commons/4/4d/TTC_509_Harbourfront_Streetcar_on_Queen%27s_Quay_%28March_2025%29_001.webm",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "The film excerpt is silent and reframed for the interactive edit. The separate Queens Quay ambience uses the original stereo field recording of the streetcar passage, trimmed, crossfaded and level-matched for looping.",
+    "sourceInSeconds": 0,
+    "sourceOutSeconds": 8.25,
+    "width": 1280,
+    "height": 720,
+    "sourceSha256": "7127ff45963edffb4a1e0b4e3579d9bf01f273b08c6ad9060609dc23f9713469",
+    "originalPublication": "https://www.youtube.com/watch?v=Ygj-yxRarpQ",
+    "audioFile": "../audio/queens-quay.mp3",
+    "audioAdaptation": {
+      "sourceInSeconds": 2,
+      "sourceOutSeconds": 7.95,
+      "crossfadeSeconds": 0.65,
+      "loopSeconds": 5.3,
+      "channels": 2,
+      "sampleRateHz": 48000,
+      "rmsDbfs": -23.99
+    }
+  },
+  {
+    "files": [
+      "downtown-aerial.mp4"
+    ],
+    "title": "Toronto Skyline",
+    "subject": "An aerial pan across Toronto at twilight brings the CN Tower into view.",
+    "location": "Downtown Toronto, Ontario",
+    "date": "2023-09-24",
+    "dateBasis": "Date supplied by the creator on Wikimedia Commons.",
+    "photographer": "Lucastphotography",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_Skyline.webm",
+    "sourceMedia": "https://upload.wikimedia.org/wikipedia/commons/9/94/Toronto_Skyline.webm",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected a continuous excerpt, removed any original audio and encoded a silent 24 fps H.264 copy for the interactive film. The viewport may crop the image.",
+    "sourceInSeconds": 0,
+    "sourceOutSeconds": 7.25,
+    "width": 1280,
+    "height": 720,
+    "sourceSha256": "a3ec523612d96c71d03304cf10a66fe1b4b03546bd7ff3eef89b4649ebe33cb2"
+  },
+  {
+    "files": [
+      "waterfront-tower.mp4",
+      "waterfront-tower-deck.mp4"
+    ],
+    "title": "Toronto Skyline2",
+    "subject": "A camera tilt follows the CN Tower above the waterfront buildings at sunset.",
+    "location": "Toronto waterfront, Ontario",
+    "date": "2023-09-10",
+    "dateBasis": "Date supplied by the creator on Wikimedia Commons.",
+    "photographer": "LeoTor",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_Skyline2.webm",
+    "sourceMedia": "https://upload.wikimedia.org/wikipedia/commons/6/62/Toronto_Skyline2.webm",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected a continuous excerpt, removed any original audio and encoded a silent 24 fps H.264 copy for the interactive film. The viewport may crop the image.",
+    "sourceInSeconds": 14,
+    "sourceOutSeconds": 26,
+    "width": 1280,
+    "height": 720,
+    "sourceSha256": "e872d1a051d09d2347d92a303af12bbda20b89d086b21af430fba35cee9efa1a",
+    "sourceRangesSeconds": {
+      "waterfront-tower.mp4": [
+        14,
+        26
+      ],
+      "waterfront-tower-deck.mp4": [
+        28.25,
+        31.25
+      ]
+    }
+  },
+  {
+    "files": [
+      "nathan-phillips-square.mp4"
+    ],
+    "title": "The toronto sign is lit up at night",
+    "subject": "Toronto City Hall, the illuminated Toronto sign and ripples across the reflecting pool.",
+    "location": "Nathan Phillips Square, Toronto",
+    "date": "2023-10-16",
+    "dateBasis": "Creation timestamp embedded in the published video file.",
+    "photographer": "WeStarMoney Rec",
+    "source": "https://www.pexels.com/video/the-toronto-sign-is-lit-up-at-night-18765827/",
+    "sourceMedia": "https://videos.pexels.com/video-files/18765827/18765827-hd_1920_1080_30fps.mp4",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "Selected a continuous excerpt, removed any original audio and encoded a silent 24 fps H.264 copy for the interactive film. The viewport may crop the image.",
+    "sourceInSeconds": 0.4,
+    "sourceOutSeconds": 8.4,
+    "width": 1280,
+    "height": 720,
+    "sourceSha256": "5094b1583f6ac1dbfad577b432fa62c8d5b213cb226ecf62ae89ef01729bbb85"
+  },
+  {
+    "files": [
+      "fort-york-rail-corridor.mp4"
+    ],
+    "title": "Go Train arriving into downtown Toronto",
+    "subject": "A GO train follows the tracks into downtown as the camera lifts over the Fort York rail corridor.",
+    "location": "Fort York area, Toronto; camera looks along the rail corridor, with the CN Tower on the skyline.",
+    "date": "2023-10-08",
+    "dateBasis": "Date supplied by the creator on Wikimedia Commons.",
+    "photographer": "Lucastphotography",
+    "source": "https://commons.wikimedia.org/wiki/File:Go_Train_arriving_into_downtown_Toronto.webm",
+    "sourceMedia": "https://upload.wikimedia.org/wikipedia/commons/8/83/Go_Train_arriving_into_downtown_Toronto.webm",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Selected a continuous excerpt, removed any original audio and encoded a silent 24 fps H.264 copy for the interactive film. The viewport may crop the image.",
+    "sourceInSeconds": 1.5,
+    "sourceOutSeconds": 13.5,
+    "width": 1280,
+    "height": 720,
+    "sourceSha256": "880186a461fb7392bc61a3d8f00c2a59fe328d43798ef742798a3a746c806851"
+  }
+]

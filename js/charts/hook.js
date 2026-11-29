@@ -1,151 +1,157 @@
-// Hook: 158 schematic dots, 69 of which fade to hollow as a counter climbs.
-// The dots are not a map and dot order is arbitrary: no dot stands for a real neighbourhood.
-
-const CELL_TARGET = 44;
-const CELL_MAX = 46;
-const MIN_COLUMNS = 14;
-const MAX_COLUMNS = 20;
-const HOLD_MS = 500;
-const SPREAD_MS = 2200;
-const FADE_MS = 350;
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The marks represent counts. Their positions do not identify individual neighbourhoods.
+const hookObservers = new WeakMap();
 
 export function renderHook(selector, data, options = {}) {
   const { neighbourhoods: total, without_branch: without, branches } = data;
-  if (!(total > 0) || !(without >= 0) || without > total || !(branches > 0)) {
-    throw new Error('hook_summary.json has missing or inconsistent values');
+  if (!Number.isInteger(total) || total <= 0 || !Number.isInteger(without)
+      || without < 0 || without > total || !Number.isInteger(branches) || branches < 0) {
+    throw new Error('Invalid neighbourhood summary');
   }
 
+  const host = d3.select(selector);
+  hookObservers.get(host.node())?.disconnect();
+  host.selectAll('*').remove();
+  const panel = host.append('div').attr('class', 'cx-dots');
   const withBranch = total - without;
-  const percent = (count) => `${((count / total) * 100).toFixed(1)}%`;
+  const percentage = d3.format('.1%')(without / total);
+  const uid = (host.attr('id') || 'coverage') + '-estimate';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let estimate = null;
+  let revealed = false;
 
-  const container = d3.select(selector);
-  container.selectAll('*').remove();
+  const controls = panel.append('div').attr('class', 'cx-dots__controls');
+  const valueLabel = controls.append('label').attr('class', 'cx-dots__kicker').attr('for', uid);
+  const value = controls.append('div').attr('class', 'cx-dots__value').attr('aria-hidden', 'true');
+  const numerator = value.append('span');
+  value.append('span').attr('class', 'cx-dots__denominator').text('/ ' + total);
+  const prompt = controls.append('p').attr('class', 'cx-dots__prompt');
+  const sliderBox = controls.append('div').attr('class', 'cx-dots__slider');
+  const slider = sliderBox.append('input').attr('id', uid).attr('type', 'range')
+    .attr('min', 0).attr('max', total).attr('step', 1);
+  const ends = sliderBox.append('div').attr('class', 'cx-dots__ends').attr('aria-hidden', 'true');
+  ends.append('span').text('0');
+  ends.append('span').text(total);
+  const actions = controls.append('div').attr('class', 'cx-dots__actions');
+  const reveal = actions.append('button').attr('type', 'button').attr('class', 'cx-reveal-button');
+  const replay = actions.append('button').attr('type', 'button').attr('class', 'cx-reveal-link')
+    .text('Replay reveal');
+  const feedback = controls.append('p').attr('class', 'cx-dots__feedback').attr('role', 'status');
 
-  const root = container.append('div').attr('class', 'hook');
+  const plot = panel.append('div').attr('class', 'cx-dots__plot');
+  const field = plot.append('div').attr('class', 'cx-dots__field');
+  const svg = field.append('svg').attr('role', 'img');
+  const dots = svg.selectAll('circle').data(d3.range(total)).join('circle');
+  const legend = plot.append('div').attr('class', 'cx-dots__legend');
+  const solidLabel = legend.append('span').attr('class', 'cx-dots__solid');
+  const hollowLabel = legend.append('span').attr('class', 'cx-dots__hollow');
+  plot.append('p').attr('class', 'cx-dots__caption')
+    .text('Each dot stands for one neighbourhood. Position in the grid is schematic.');
 
-  const stats = root.append('div').attr('class', 'hook__stats');
-  const countStat = stats.append('p').attr('class', 'stat stat--surprise stat--highlight');
-  const countText = countStat.append('span').attr('class', 'hook__num');
-  countStat.append('span').attr('class', 'stat__label')
-    .text(`of ${total} neighbourhoods have no physical library branch inside their boundaries`);
-  const percentStat = stats.append('p').attr('class', 'stat');
-  const percentText = percentStat.append('span').attr('class', 'hook__num');
-  percentStat.append('span').attr('class', 'stat__label').text('of all neighbourhoods');
-  const branchStat = stats.append('p').attr('class', 'stat');
-  branchStat.append('span').attr('class', 'hook__num').text(branches);
-  branchStat.append('span').attr('class', 'stat__label').text('library branches');
-
-  const gridColumn = root.append('div').attr('class', 'hook__grid');
-  const svg = gridColumn.append('svg')
-    .attr('role', 'img')
-    .attr('aria-label', `Schematic of ${total} dots, one per neighbourhood. ${withBranch} are filled and ${without} are hollow: ${percent(without)} of neighbourhoods have no branch inside their boundaries.`);
-
-  const footer = root.append('div').attr('class', 'hook__footer');
-  const key = footer.append('div');
-
-  const replay = footer.append('button')
-    .attr('class', 'hook__replay')
-    .attr('type', 'button')
-    .text('Replay')
-    .property('hidden', prefersReducedMotion());
-
-  key.append('p').attr('class', 'hook__schematic')
-    .text('Schematic - each dot is one neighbourhood, not drawn to location');
-
-  const legend = key.append('p').attr('class', 'hook__legend');
-  legend.append('span').html(`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" style="fill:var(--lake);stroke:var(--lake);stroke-width:1.5"/></svg>${withBranch} with a branch inside`);
-  legend.append('span').html(`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" style="fill:none;stroke:var(--brick);stroke-width:1.5"/></svg>${without} without a branch inside`);
-
-  key.append('p').attr('class', 'hook__order')
-    .text('Dot order is arbitrary. A dot does not identify a specific neighbourhood.');
-
-  const dots = svg.selectAll('circle')
-    .data(d3.range(total))
-    .join('circle')
-    .style('fill', 'var(--lake)')
-    .style('stroke-width', 1.5);
-
-  const hollowDots = dots.filter((d) => d >= withBranch);
-
-  // D3 cannot interpolate var(), so the stroke transition uses the resolved colours.
-  const rootStyle = getComputedStyle(document.documentElement);
-  const lake = rootStyle.getPropertyValue('--lake').trim();
-  const brick = rootStyle.getPropertyValue('--brick').trim();
-
-  function layout() {
-    const width = gridColumn.node().clientWidth;
-    if (!width) return;
-    const columns = Math.max(MIN_COLUMNS, Math.min(MAX_COLUMNS, Math.floor(width / CELL_TARGET)));
-    const cell = Math.min(CELL_MAX, width / columns);
+  function drawGrid() {
+    const width = Math.max(1, field.node().getBoundingClientRect().width);
+    const columns = width < 405 ? 16 : 20;
     const rows = Math.ceil(total / columns);
-    svg.attr('width', columns * cell).attr('height', rows * cell);
-    dots
-      .attr('cx', (d) => (d % columns) * cell + cell / 2)
-      .attr('cy', (d) => Math.floor(d / columns) * cell + cell / 2)
-      .attr('r', cell * 0.34);
+    const unit = 22;
+    svg.attr('viewBox', '0 0 ' + columns * unit + ' ' + rows * unit);
+    dots.attr('cx', d => (d % columns + 0.5) * unit)
+      .attr('cy', d => (Math.floor(d / columns) + 0.5) * unit)
+      .attr('r', 6.6);
   }
 
-  function setCount(count) {
-    countText.text(count);
-    percentText.text(percent(count));
-  }
-
-  function stop() {
+  function showDots(hollow, animate = false) {
+    const threshold = total - hollow;
     dots.interrupt();
-    stats.interrupt();
-  }
-
-  function showFinal() {
-    stop();
-    dots
-      .style('fill-opacity', (d) => (d >= withBranch ? 0 : 1))
-      .style('stroke', (d) => (d >= withBranch ? brick : lake));
-    setCount(without);
-  }
-
-  function showLit() {
-    stop();
-    dots.style('fill-opacity', 1).style('stroke', lake);
-    setCount(0);
-  }
-
-  function play() {
-    if (prefersReducedMotion()) {
-      showFinal();
-      return;
+    if (animate && !reduceMotion.matches && hollow > 0) {
+      dots.attr('fill-opacity', 1);
+      const removed = dots.filter(d => d >= threshold);
+      removed.transition().delay(d => 60 + (d - threshold) * 480 / hollow)
+        .duration(190).attr('fill-opacity', 0);
+    } else {
+      dots.attr('fill-opacity', d => d < threshold ? 1 : 0);
     }
-    showLit();
-    const steps = Math.max(1, without - 1);
-    hollowDots.transition()
-      .delay((d) => HOLD_MS + ((d - withBranch) / steps) * SPREAD_MS)
-      .duration(FADE_MS)
-      .style('fill-opacity', 0)
-      .style('stroke', brick);
-    stats.transition()
-      .delay(HOLD_MS)
-      .duration(SPREAD_MS + FADE_MS)
-      .ease(d3.easeLinear)
-      .tween('count', () => (t) => setCount(Math.round(t * without)));
   }
 
-  layout();
-  new ResizeObserver(layout).observe(gridColumn.node());
-  replay.on('click', play);
-
-  if (prefersReducedMotion()) {
-    showFinal();
-    return;
+  function announceGuess() {
+    if (estimate !== null) {
+      document.dispatchEvent(new CustomEvent('city:guess', { detail: { value: estimate } }));
+    }
   }
 
-  showLit();
-  // Start once most of the grid is on screen, even if the viewport is shorter than the grid.
-  const startThreshold = Math.min(0.75, (window.innerHeight * 0.7) / svg.node().getBoundingClientRect().height);
-  const startObserver = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    startObserver.disconnect();
-    play();
-  }, { threshold: startThreshold });
-  startObserver.observe(svg.node());
+  function cue(name) {
+    document.dispatchEvent(new CustomEvent('city:cue', { detail: { name } }));
+  }
+
+  function recordEstimate() {
+    estimate = Number(slider.property('value'));
+    numerator.text(estimate);
+    showDots(estimate);
+    svg.attr('aria-label', 'Your estimate: ' + estimate + ' of ' + total + ' neighbourhoods without a branch inside.');
+    slider.style('--cx-progress', 100 * estimate / total + '%');
+    slider.attr('aria-valuetext', estimate + ' neighbourhoods without a branch inside');
+    solidLabel.text('Branch inside');
+    hollowLabel.property('hidden', false).text('Your estimate without');
+    announceGuess();
+  }
+
+  function reset() {
+    revealed = false;
+    valueLabel.attr('for', uid).text('Your estimate');
+    const start = estimate ?? Math.round(total / 2);
+    slider.property('value', start).property('disabled', false)
+      .attr('aria-valuetext', start + ' neighbourhoods without a branch inside')
+      .style('--cx-progress', 100 * start / total + '%');
+    sliderBox.property('hidden', false);
+    panel.classed('cx-dots--revealed', false);
+    prompt.text('How many Toronto neighbourhoods have no library branch inside their borders?');
+    reveal.text('Reveal the count');
+    replay.property('hidden', true);
+    feedback.text('');
+    if (estimate === null) {
+      numerator.text('—');
+      showDots(0);
+      svg.attr('aria-label', total + ' dots, one for each Toronto neighbourhood.');
+      solidLabel.text('One neighbourhood');
+      hollowLabel.property('hidden', true);
+    } else {
+      recordEstimate();
+    }
+  }
+
+  function showAnswer() {
+    revealed = true;
+    announceGuess();
+    cue('reveal');
+    panel.classed('cx-dots--revealed', true);
+    valueLabel.attr('for', null).text('Inside the boundary');
+    numerator.text(without);
+    prompt.text(percentage + ' of Toronto neighbourhoods have no physical library branch within their boundaries.');
+    sliderBox.property('hidden', true);
+    slider.property('disabled', true);
+    reveal.text('Estimate again');
+    replay.property('hidden', reduceMotion.matches);
+    feedback.text(estimate === null
+      ? branches + ' physical branches appear in the inventory.'
+      : 'Your estimate was ' + estimate + '. The recorded count is ' + without + '.');
+    solidLabel.text(withBranch + ' with a branch');
+    hollowLabel.property('hidden', false).text(without + ' without');
+    svg.attr('aria-label', withBranch + ' solid dots show neighbourhoods with a branch inside. '
+      + without + ' hollow dots show neighbourhoods without one.');
+    showDots(without, true);
+  }
+
+  slider.on('input', recordEstimate).on('change', () => cue('mark'));
+  reveal.on('click', () => {
+    if (revealed) {
+      reset();
+      slider.node().focus({ preventScroll: true });
+    } else {
+      showAnswer();
+    }
+  });
+  replay.on('click', () => { cue('reveal'); showDots(without, true); });
+  reset();
+  drawGrid();
+  const observer = new ResizeObserver(drawGrid);
+  observer.observe(field.node());
+  hookObservers.set(host.node(), observer);
 }

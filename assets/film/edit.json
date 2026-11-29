@@ -1,0 +1,341 @@
+{
+  "fps": 24,
+  "duration": 54.458333333333336,
+  "stops": [
+    {
+      "id": "water",
+      "time": 1.75,
+      "focus": 0.537
+    },
+    {
+      "id": "glass",
+      "time": 6.875,
+      "focus": 0.55231
+    },
+    {
+      "id": "coverage",
+      "time": 10.25,
+      "focus": 0.46603
+    },
+    {
+      "id": "tracks",
+      "time": 14.166666666666666,
+      "focus": 0.50939
+    },
+    {
+      "id": "ledger",
+      "time": 20.958333333333332,
+      "focus": 0.5279
+    },
+    {
+      "id": "net",
+      "time": 24.208333333333332,
+      "focus": 0.51046
+    },
+    {
+      "id": "atrium",
+      "time": 30.708333333333332,
+      "focus": 0.70393
+    },
+    {
+      "id": "residents",
+      "time": 46.291666666666664,
+      "focus": 0.70215
+    },
+    {
+      "id": "door",
+      "time": 48.708333333333336,
+      "focus": 0.70443
+    },
+    {
+      "id": "ending",
+      "time": 53.625,
+      "focus": 0.537
+    }
+  ],
+  "focusKeys": [
+    {
+      "time": 0.0,
+      "x": 0.537
+    },
+    {
+      "time": 3.9583333333333335,
+      "x": 0.537
+    },
+    {
+      "time": 4.0,
+      "x": 0.546
+    },
+    {
+      "time": 6.083333333333333,
+      "x": 0.55
+    },
+    {
+      "time": 6.125,
+      "x": 0.553
+    },
+    {
+      "time": 8.0,
+      "x": 0.551
+    },
+    {
+      "time": 8.041666666666666,
+      "x": 0.425
+    },
+    {
+      "time": 12.208333333333334,
+      "x": 0.5
+    },
+    {
+      "time": 12.25,
+      "x": 0.59
+    },
+    {
+      "time": 17.458333333333332,
+      "x": 0.32
+    },
+    {
+      "time": 17.5,
+      "x": 0.44
+    },
+    {
+      "time": 19.708333333333332,
+      "x": 0.435
+    },
+    {
+      "time": 19.75,
+      "x": 0.53
+    },
+    {
+      "time": 26.208333333333332,
+      "x": 0.505
+    },
+    {
+      "time": 26.25,
+      "x": 0.5
+    },
+    {
+      "time": 29.208333333333332,
+      "x": 0.48
+    },
+    {
+      "time": 29.25,
+      "x": 0.68
+    },
+    {
+      "time": 33.208333333333336,
+      "x": 0.76
+    },
+    {
+      "time": 33.25,
+      "x": 0.5
+    },
+    {
+      "time": 37.208333333333336,
+      "x": 0.7
+    },
+    {
+      "time": 37.25,
+      "x": 0.76
+    },
+    {
+      "time": 42.020833333333336,
+      "x": 0.78
+    },
+    {
+      "time": 46.791666666666664,
+      "x": 0.7
+    },
+    {
+      "time": 46.833333333333336,
+      "x": 0.703
+    },
+    {
+      "time": 49.75,
+      "x": 0.705
+    },
+    {
+      "time": 49.791666666666664,
+      "x": 0.69
+    },
+    {
+      "time": 52.0,
+      "x": 0.67
+    },
+    {
+      "time": 52.041666666666664,
+      "x": 0.537
+    },
+    {
+      "time": 54.416666666666664,
+      "x": 0.537
+    }
+  ],
+  "cuts": [
+    {
+      "shot": "Waterfront at night",
+      "firstFrame": 0,
+      "endFrame": 96,
+      "source": "waterfront-night.mp4",
+      "sourceIn": 0.125
+    },
+    {
+      "shot": "Cut in to the tower",
+      "firstFrame": 96,
+      "endFrame": 147,
+      "source": "waterfront-tower-deck.mp4",
+      "sourceIn": 0
+    },
+    {
+      "shot": "190 Fort York Boulevard",
+      "firstFrame": 147,
+      "endFrame": 193,
+      "source": "../photos/fort-york.webp",
+      "sourceIn": 0
+    },
+    {
+      "shot": "Fort York rail corridor",
+      "firstFrame": 193,
+      "endFrame": 294,
+      "source": "fort-york-rail-corridor.mp4",
+      "sourceIn": 1.875
+    },
+    {
+      "shot": "509 Harbourfront",
+      "firstFrame": 294,
+      "endFrame": 420,
+      "source": "streetcar-queens-quay.mp4",
+      "sourceIn": 1.875
+    },
+    {
+      "shot": "Nathan Phillips Square",
+      "firstFrame": 420,
+      "endFrame": 474,
+      "source": "nathan-phillips-square.mp4",
+      "sourceIn": 1.125
+    },
+    {
+      "shot": "City Hall lobby and the library receipt",
+      "firstFrame": 474,
+      "endFrame": 630,
+      "source": "city-hall-receipt-pan.mp4",
+      "sourceIn": 0
+    },
+    {
+      "shot": "Enter at 789 Yonge Street",
+      "firstFrame": 630,
+      "endFrame": 702,
+      "source": "library-threshold.mp4",
+      "sourceIn": 0
+    },
+    {
+      "shot": "Follow the atrium gallery",
+      "firstFrame": 702,
+      "endFrame": 798,
+      "source": "library-gallery-approach.mp4",
+      "sourceIn": 0
+    },
+    {
+      "shot": "Walk into the stacks",
+      "firstFrame": 798,
+      "endFrame": 894,
+      "source": "library-aisle-approach.mp4",
+      "sourceIn": 0
+    },
+    {
+      "shot": "Reach for a book and draw it free",
+      "firstFrame": 894,
+      "endFrame": 1124,
+      "source": "library-reach-select.mp4",
+      "sourceIn": 0
+    },
+    {
+      "shot": "The Fort York doors",
+      "firstFrame": 1124,
+      "endFrame": 1195,
+      "source": "../photos/fort-york-dusk.webp",
+      "sourceIn": 0
+    },
+    {
+      "shot": "Downtown aerial",
+      "firstFrame": 1195,
+      "endFrame": 1249,
+      "source": "downtown-aerial.mp4",
+      "sourceIn": 4.5
+    },
+    {
+      "shot": "Return to the waterfront",
+      "firstFrame": 1249,
+      "endFrame": 1307,
+      "source": "waterfront-night.mp4",
+      "sourceIn": 7.5
+    }
+  ],
+  "joins": [
+    {
+      "atFrame": 96,
+      "frames": 20,
+      "description": "Tower deck registers in the same part of both frames; illuminated windows lift into dusk."
+    },
+    {
+      "atFrame": 147,
+      "frames": 12,
+      "description": "Warm windows and verticals carry the tower into the glass branch facade."
+    },
+    {
+      "atFrame": 193,
+      "frames": 14,
+      "description": "The lower facade clears into the receding Fort York rail corridor."
+    },
+    {
+      "atFrame": 294,
+      "frames": 8,
+      "description": "The train direction continues into the left-moving 509 streetcar."
+    },
+    {
+      "atFrame": 420,
+      "frames": 13,
+      "description": "The red car body crosses into the lit TORONTO lettering and reflected colour."
+    },
+    {
+      "atFrame": 474,
+      "frames": 18,
+      "description": "The illuminated square and pool spill into the exhibition lamps and polished lobby."
+    },
+    {
+      "atFrame": 630,
+      "frames": 18,
+      "description": "City Hall glass catches the light of Yonge Street, where the library entrance comes into view."
+    },
+    {
+      "atFrame": 702,
+      "frames": 22,
+      "description": "The incoming camera passes through the progressively brighter interior of the entrance."
+    },
+    {
+      "atFrame": 798,
+      "frames": 19,
+      "description": "The railing on the right and its vanishing point lead into the aisle."
+    },
+    {
+      "atFrame": 894,
+      "frames": 17,
+      "description": "The turn finishes square to the shelf before a hand reaches into the matching row of spines."
+    },
+    {
+      "atFrame": 1124,
+      "frames": 19,
+      "description": "The reader draws the book free. Focus leaves the spines and returns to the name on the first door."
+    },
+    {
+      "atFrame": 1195,
+      "frames": 15,
+      "description": "Light on the door glass carries into the windows of the wide downtown aerial."
+    },
+    {
+      "atFrame": 1249,
+      "frames": 22,
+      "description": "The daylight street values fall away while the illuminated skyline survives into night."
+    }
+  ]
+}

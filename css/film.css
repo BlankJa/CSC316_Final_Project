@@ -1,0 +1,97 @@
+/* The documentary has one screen and one playhead for the whole trip. */
+#city-film, #city-film .film-poster, #city-film video, #waterfront-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#city-film { overflow: hidden; background: var(--film-charcoal); }
+#city-film video, #waterfront-poster {
+  object-fit: cover;
+  object-position: var(--film-subject, 53.7%) 50%;
+}
+#city-film video { opacity: 0; }
+#city-film[data-ready] [data-visible-film] { opacity: 1; }
+#illustrated-harbour, #journey-projection { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#harbour-field {
+  position: absolute;
+  width: max(100%, 177.778svh);
+  aspect-ratio: 16 / 9;
+}
+#harbour-city { display: block; width: 100%; height: 100%; object-fit: fill; }
+#city-film #harbour-motion {
+  object-fit: fill;
+  opacity: 0;
+  mask-image: linear-gradient(to bottom, transparent 60%, black 69%);
+}
+#city-film #harbour-motion[data-has-frame] { opacity: 1; }
+#journey-projection { clip-path: circle(0px at 65% 53%); }
+#city-film[data-art-missing] #journey-projection { clip-path: none; }
+#world { pointer-events: none; }
+.beat[data-beat=coverage] {
+  grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr);
+}
+.beat[data-beat=coverage] h2 {
+  max-width: 10ch;
+  font-size: clamp(3.3rem,min(6.4vw,10svh),6.7rem);
+}
+.beat[data-beat=coverage] .line { max-width: 40ch; }
+.beat[data-beat=coverage]::before {
+  background: linear-gradient(90deg,#12110fec 0%,#12110fb5 34%,#12110f37 63%,transparent 84%);
+}
+#scrollway > #s-coverage { height: 175svh; }
+#closing-reveal { width: min(100%,30rem); justify-self: end; }
+.beat[data-active] :is(#boundary-prediction,#closing-reveal) { pointer-events: auto; }
+.beat[data-beat=ending] .line { max-width: 34ch; }
+#field-checklist { margin: 1.75rem 0 .5rem; border: 0; padding: 0; }
+#field-checklist legend { font-family: var(--font-display); font-size: 1.55rem; margin-bottom: .55rem; }
+#field-checklist label { display: flex; gap: .65rem; align-items: baseline; padding: .62rem 0; min-height: 44px; font-size: .88rem; border-top: 1px solid #e9ded338; cursor: pointer; }
+#field-checklist input { accent-color: var(--accent-film); }
+#field-checklist input:checked + span { color: #edddd0; }
+#film-credits p { font-size: .82rem; }
+.drawer details summary { min-height: 44px; align-content: center; cursor: pointer; }
+@media (max-width:730px) and (orientation:portrait) {
+  .beat[data-beat=coverage],.beat[data-beat=ending] {
+    gap: .85rem; padding-bottom: calc(var(--transport-height) + 1rem + env(safe-area-inset-bottom,0px));
+  }
+  .beat[data-beat=coverage]::before,.beat[data-beat=ending]::before {
+    background: linear-gradient(0deg,#12110ff7 3%,#12110fe6 24%,#12110fc4 44%,#12110f5c 65%,transparent 87%);
+  }
+  .beat[data-beat=coverage] h2,.beat[data-beat=ending] h2 { font-size: clamp(2.7rem,12vw,4.5rem); max-width: none; }
+  .beat[data-beat=ending] h2 br { display: none; }
+  .beat[data-beat=ending] h2 em { margin-left: .14em; }
+  .beat[data-beat=ending] .scene-action { margin-top: .35rem; }
+  #closing-reveal { width: min(100%,30rem); }
+}
+@media (max-width:730px) and (max-height:660px) and (orientation:portrait) {
+  .beat:is([data-beat=coverage],[data-beat=ending]) { gap: .45rem; padding-bottom: calc(var(--transport-height) + .4rem); }
+  .beat:is([data-beat=coverage],[data-beat=ending]) .locator { margin-bottom:.3rem; font-size:.56rem; }
+  .beat:is([data-beat=coverage],[data-beat=ending]) h2 { font-size:2.4rem; }
+  .beat:is([data-beat=coverage],[data-beat=ending]) .line { font-size:.85rem; margin-top:.35rem; }
+  .beat[data-beat=ending] .round-icon { width:1.75rem; height:1.75rem; }
+}
+@media (max-height:490px) and (orientation:landscape) {
+  .beat[data-beat=coverage] .voice { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr); grid-template-rows:auto auto 1fr; gap:0 2vw; max-width:none; grid-column:1/-1; }
+  .beat[data-beat=coverage] .voice > :not(#boundary-prediction) { grid-column:1; }
+  .beat[data-beat=coverage] h2 { font-size:clamp(2rem,6vw,3rem); }
+  #boundary-prediction { grid-column:2; grid-row:1/4; margin:0; }
+  #closing-reveal { max-height:calc(100svh - 6rem); overflow:auto; overscroll-behavior:contain; }
+}
+
+
+#crossing-location {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: var(--edge);
+  bottom: calc(var(--transport-height) + 1.1rem);
+  margin: 0;
+  padding: .26rem 0 .26rem .75rem;
+  border-inline-start: 1px solid var(--film-copper);
+  color: #fff7e9;
+  font: 550 clamp(.72rem,.92vw,.95rem)/1.4 var(--font-sans);
+  letter-spacing: .025em;
+  text-shadow: 0 1px 5px #15100d, 0 1px 12px #15100d;
+  pointer-events: none;
+}
+#crossing-location:empty { display:none; }

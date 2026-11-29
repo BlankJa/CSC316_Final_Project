@@ -13,11 +13,11 @@
 const OFFSET = 14;
 const EDGE = 8;
 
-export function createTooltip() {
+export function createTooltip(portal = document.body) {
   const el = document.createElement('div');
   el.className = 'chart-tooltip';
   el.hidden = true;
-  document.body.append(el);
+  portal.append(el);
 
   function move(event) {
     const { width, height } = el.getBoundingClientRect();

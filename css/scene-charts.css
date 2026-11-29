@@ -1,0 +1,189 @@
+/* Both scene charts are set directly into the same photographic field.
+   The exposure follows the existing chart cue when entering or leaving a scene. */
+.with-chart::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--marks-ink, 1);
+  background: radial-gradient(ellipse 57% 71% at 81% 50%,
+    #191510f5 7%, #191510de 40%, #19151089 68%, transparent 100%);
+}
+.chart-inset {
+  --inset-text: var(--film-paper);
+  --inset-muted: #d8cdbf;
+  --inset-accent: #edbc8e;
+  --inset-rule: rgb(236 220 201 / 43%);
+  --inset-focus: var(--film-focus);
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  color: var(--inset-text);
+  text-align: left;
+  text-shadow: 0 1px 4px #130f0bb3;
+}
+.chart-inset button { margin: 0; color: inherit; font: inherit; text-shadow: inherit; }
+.chart-inset button:focus-visible { outline: 2px solid var(--inset-focus); outline-offset: 2px; z-index: 1; }
+.chart-inset .inset-caption {
+  margin: 0;
+  font: 400 clamp(1.3rem, 1.95vw, 1.85rem)/1.12 var(--font-display);
+}
+.chart-inset .inset-explore {
+  display: inline-flex; align-items: center; gap: .42rem;
+  border: 0; min-height: 44px; padding: .25rem 0;
+  background: transparent; font: 550 .81rem/1.2 var(--font-sans); text-align: right;
+}
+.inset-explore span:last-child { color: var(--inset-accent); font-size: 1.04rem; }
+.inset-explore:is(:hover,:focus-visible) span:first-child { text-decoration: underline; text-underline-offset: .25em; }
+
+#budget-inset { width: 100%; max-width: 39rem; overflow: visible; }
+.budget-inset { --arrival: var(--ledger-appear, 1); }
+.budget-inset .inset-caption, .inset-rate-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; gap: .18rem .7rem; margin: 0 0 .63rem;
+}
+.inset-year {
+  font: 500 clamp(.71rem, .86vw, .83rem)/1.25 var(--font-sans);
+  font-variant-numeric: tabular-nums; color: var(--inset-muted);
+}
+.inset-tiles { position: relative; isolation: isolate; width: 100%; height: clamp(196px, 28.5svh, 280px); }
+.chart-inset .inset-tile {
+  position: absolute; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  overflow: hidden; text-align: left; gap: .16rem;
+  padding: .22rem clamp(.38rem, .85vw, .85rem);
+  border: 0; border-block-start: 1px solid var(--inset-rule); border-inline-end: 1px solid var(--inset-rule);
+  border-radius: 0; background: transparent;
+  opacity: clamp(0, (var(--arrival) - var(--ink-start, 0)) * 1.94, 1);
+}
+.chart-inset .inset-tile--last { border-inline-end: 0; }
+.chart-inset .inset-tile[data-library] {
+  color: #ffe1b9;
+  border-block-start: 2px solid var(--inset-accent);
+  background: rgb(177 121 68 / 21%);
+}
+.chart-inset .inset-tile:is(:hover,:focus-visible) { background: rgb(212 181 146 / 18%); }
+.chart-inset .inset-tile:focus-visible { outline-offset: -3px; }
+.inset-tile.is-last-receipt .inset-tile-name { text-decoration: underline; text-underline-offset: .18em; }
+.inset-tile-name { font: 550 clamp(.77rem, .97vw, .93rem)/1.14 var(--font-sans); }
+.inset-tile-value {
+  order: -1; white-space: nowrap;
+  font: 400 var(--amount-size, 1.5rem)/.98 var(--font-display); font-variant-numeric: lining-nums;
+}
+.chart-inset .inset-tile--small { gap: 2px; padding: 2px 4px; }
+.inset-tile--small .inset-tile-name { font-size: .77rem; }
+.chart-inset .inset-tile--slim { align-items: center; padding-inline: 1px; }
+.chart-inset .inset-tile--short { gap: 1px; padding-block: 1px; }
+.inset-tile--short .inset-tile-name { font-size: .7rem; }
+.budget-inset-foot, .rate-inset-foot {
+  display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+  border-block-start: 1px solid var(--inset-rule);
+}
+.chart-inset :is(.inset-unit, .inset-note) {
+  margin: 0; color: var(--inset-muted); font: 500 .78rem/1.25 var(--font-sans);
+}
+.inset-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: .12rem .43rem; }
+.inset-note strong { color: var(--inset-text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.inset-note[data-library] strong { color: var(--inset-accent); }
+.inset-explore { flex: none; }
+
+/* The scale, bars and tick labels use one shared column. Their zero stays
+   fixed as the reader switches between branch counts and population rates. */
+#rate-inset { width: 100%; max-width: 32rem; }
+.inset-rate-head { align-items: center; border-bottom: 1px solid var(--inset-rule); margin-bottom: .28rem; }
+.inset-switch { display: inline-flex; gap: .9rem; align-items: center; }
+.inset-switch button {
+  position: relative; min-height: 44px; border: 0; padding: 0;
+  color: var(--inset-muted); background: transparent; font: 500 .81rem/1.25 var(--font-sans);
+}
+.inset-switch button[aria-pressed="true"] { color: var(--inset-text); }
+.inset-switch button[aria-pressed="true"]::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: .28rem; height: 2px; background: var(--inset-accent);
+}
+.inset-switch button:hover { color: white; }
+.inset-rate-plot {
+  --rate-columns: 7.2rem minmax(0, 1fr) 3.55rem;
+  --rate-gap: clamp(.35rem, 1vw, .85rem);
+}
+.chart-inset .inset-rate, .inset-rate-axis {
+  width: 100%; display: grid; grid-template-columns: var(--rate-columns); column-gap: var(--rate-gap); align-items: center;
+}
+.chart-inset .inset-rate {
+  border: 0; border-radius: 0; padding: 0; min-height: clamp(39px, 5.3svh, 53px);
+  background: transparent; text-align: left;
+}
+.inset-rate-name { font: 550 clamp(.8rem, 1vw, .93rem)/1.2 var(--font-sans); }
+.inset-rate-value { text-align: right; font: 400 clamp(1.36rem, 2.1vw, 1.9rem)/1 var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
+.inset-rail { position: relative; display: flex; align-items: center; height: 1px; background: var(--inset-rule); }
+.inset-mark { display: block; height: 6px; background: #e5d8c6; transition: width .32s ease; }
+.inset-rate[data-group="higher"] .inset-mark { background: var(--inset-accent); }
+.inset-rate[data-group="higher"] .inset-rate-value { color: var(--inset-accent); }
+.inset-rate:is(:hover,:focus-visible) .inset-rate-name { text-decoration: underline; text-underline-offset: .2em; }
+.inset-rate-axis { height: 1.65rem; }
+.inset-ticks { position: relative; grid-column: 2; align-self: stretch; }
+.inset-ticks span {
+  position: absolute; transform: translateX(-50%); padding-top: .38rem;
+  color: var(--inset-muted); font: 500 .72rem/1.2 var(--font-sans); font-variant-numeric: tabular-nums;
+}
+.inset-ticks span::before {
+  content: ""; position: absolute; left: 50%; top: 0; width: 1px; height: .24rem; background: var(--inset-rule);
+}
+
+.chart-lab {
+  --lab-bg: #211d19; --lab-text: var(--film-paper); --lab-sub: #d1c4b4;
+  --lab-accent: #e8b990; --lab-line: #74665a;
+}
+dialog.chart-lab {
+  color-scheme: dark; margin: auto; padding: 0; width: min(58rem, calc(100% - 2.5rem)); max-width: 100%;
+  max-height: min(90vh, 90dvh); overflow: auto; overscroll-behavior: contain;
+  color: var(--lab-text); background: var(--lab-bg); border: 0; border-block-start: 2px solid var(--film-copper);
+  scrollbar-color: var(--lab-line) var(--lab-bg);
+}
+dialog.chart-lab::backdrop { background: rgb(20 16 13 / 76%); }
+.chart-lab .lab-content { width: 100%; padding: clamp(1rem, 3vw, 2.3rem); }
+.chart-lab .dialog-head { padding-bottom: .8rem; }
+.chart-lab .dialog-head h2 { margin: 0; }
+.chart-lab .dialog-head em { color: var(--lab-accent); }
+.chart-lab .dialog-head .close { border-color: transparent; font-size: 1.55rem; }
+.chart-lab .dialog-head .close:hover { background: rgb(233 210 183 / 9%); }
+.chart-lab .library-compare {
+  --rates-ink: var(--lab-text); --rates-muted: var(--lab-sub); --rates-rule: var(--lab-line);
+}
+.chart-lab :is(.budget-line,.budget-link,.budget-crumbs button,.budget-table button) { min-height: 38px; }
+.chart-lab :is(button,summary,select):focus-visible { outline-color: var(--lab-accent); }
+
+@media (max-width: 730px) and (orientation: portrait) {
+  .with-chart::after {
+    background: linear-gradient(0deg, #181511f8 5%, #181511ef 26%, #181511a3 50%, #18151130 69%, transparent 86%);
+  }
+  #budget-inset, #rate-inset { max-width: 34rem; }
+  .inset-tiles { height: clamp(157px, 22.7svh, 202px); }
+  .inset-rate-plot { --rate-columns: 6.4rem minmax(0, 1fr) 3.1rem; }
+}
+@media (max-width: 600px) {
+  dialog.chart-lab {
+    margin: auto auto 0; width: 100%; max-height: 92dvh; padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .chart-lab .budget-table tbody button, .chart-lab .budget-map .budget-line { min-height: 44px; }
+}
+@media (max-height: 630px) and (min-width: 601px) {
+  .inset-tiles { height: clamp(128px, 28svh, 166px); }
+  .chart-inset .inset-rate { min-height: 29px; }
+  .inset-switch button, .chart-inset .inset-explore { min-height: 35px; }
+}
+@media (max-height: 660px) and (max-width: 730px) and (orientation: portrait) {
+  .inset-tiles { height: clamp(126px, 23.9svh, 157px); }
+  .budget-inset .inset-caption { margin-bottom: .36rem; }
+  .chart-inset .inset-rate, .inset-switch button, .chart-inset .inset-explore { min-height: 35px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inset-mark { transition: none; }
+  .budget-inset .inset-tile { opacity: 1; }
+}
+@media (forced-colors: active) {
+  .chart-inset { --inset-rule: CanvasText; text-shadow: none; }
+  .inset-mark, .inset-rail, .inset-switch button[aria-pressed="true"]::after {
+    forced-color-adjust: none; background: CanvasText;
+  }
+  .inset-rate[data-group="higher"] .inset-mark { background: Highlight; }
+}

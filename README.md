@@ -1,88 +1,49 @@
-# City X-ray: Look beneath the headline
+# City X-ray
 
-A CSC316 (Data Visualization, University of Toronto) data story about how Toronto's public resources are distributed, and why headline totals can mislead.
+A scroll-driven documentary about Toronto’s public services. At the harbour, a magnifier opens windows onto the question of where the city’s money goes. The journey picks up at a library door on Fort York Boulevard, follows a streetcar to the city budget, and returns to that same address after a visit to Toronto Reference Library.
 
-> Before judging whether a community is well served, residents should ask what a number includes and how many people it serves.
+## Run the project
 
-**Team:** Ken (Henry) Chen, Jacob Zhou, Connie (Mengxuan) Guo
+From this project folder on macOS, double-click **Open_City_Xray.command**. The launcher requires Python 3 and prints the address it opens in your default browser. Leave its Terminal window open while reading. Press Control-C there to stop the server.
 
-**Status:** Prototype I, work in progress. The storyboard is in [`docs/storyboard.jpg`](docs/storyboard.jpg).
-
-## Run locally
+From a terminal on macOS, Windows, or Linux, you can also run this command from the folder that contains `index.html`.
 
 ```sh
-python3 -m http.server 8000
+python3 scripts/serve_local.py
 ```
 
-Then open <http://localhost:8000>. Opening `index.html` directly will block data loading.
+On Windows, `py scripts/serve_local.py` also works. The server binds to an available loopback port. All photography, fonts, music, application code, D3, and chart data are included. External links in the field notes open the original sources.
 
-There is no build step. D3 v7.9.0 and the fonts load from CDNs, so you need an internet connection.
+## Explore
 
-## Folder structure and owners
+Scroll to travel in either direction. On release, the camera finishes its movement to a reading stop. The bottom track scrubs through the entire journey. The arrow buttons travel to the next or previous reading stop. **Scenes** opens the index. A reduced-motion preference selects a still frame for each stop.
 
-| Path | Purpose | Owner |
-|---|---|---|
-| `index.html` | Page and chart containers | Connie |
-| `css/variables.css` | Shared palette, fonts, spacing | Connie |
-| `css/style.css` | Layout and sections | Connie |
-| `js/main.js` | Chart loading, scroll observers, progress nav | Connie |
-| `js/charts/hook.js` | Section 1: 158-dot hook | Connie |
-| `js/charts/lens.js` | Section 5: X-ray lens | Connie |
-| `js/charts/treemap.js` | Section 2: budget treemap, spending lenses and $100 receipts | Jacob |
-| `js/charts/grossNet.js` | Section 3: gross vs net (placeholder) | — |
-| `js/charts/libraryRates.js` | Section 4: library branches per resident by income group | Ken |
-| `css/library-chart.css` | Section 4 chart styles | Ken |
-| `scripts/clean_library_rates.py` | Builds `data/library_rates.csv` | Ken |
-| `js/utils/placeholder.js` | Shared placeholder and error cards | Connie |
-| `js/utils/tooltip.js` | Shared tooltip helper | Connie |
-| `data/` | Cleaned data; see [`data/README.md`](data/README.md) | Each chart's owner |
-| `docs/storyboard.jpg` | Final hand-drawn storyboard | Team |
+Start over an original 4K illustration of Toronto Harbour at night. Move the magnifier across a tower or use **Explore the skyline** to inspect illustrated coins, bundled notes and a library desk. Touch and keyboard readers can visit the same three windows. An island ferry crosses the foreground water. At Fort York, choose which neighbourhood contains the door, then estimate how many of Toronto’s 158 neighbourhoods have no physical branch. Check your estimate to see the counted neighbourhoods, or skip straight to the reveal.
 
-## Chart interface
+Board the 509 along Queens Quay. At City Hall the treemap is drawn directly over the lobby. Its areas divide $100 of the combined approved gross operating budget of the eight selected services. Select a service to inspect its receipt. The library tile opens into a receipt. Turn it over to compare gross and net. The journey then goes to the entrance at 789 Yonge Street, along a gallery and down a reference-library aisle. As a reader selects a book, compare branch counts with branches per 10,000 residents. Scrolling through either reading also changes the measure. Manual choices take precedence on that visit.
 
-Every chart file exports one function with the same shape:
+The return to Fort York resolves the opening choice. At the waterfront, move the X-ray across a headline, select **Show evidence** or **Reveal all three**, then look up a neighbourhood. The boundary conclusion recalls the estimate you submitted earlier.
 
-```js
-export function renderX(selector, data, options) { ... }
-```
+**Sound off** enables the score and location ambience, including the field recording of the 509 on Queens Quay. The harbour continues to move while you read the opening and closing lines. **Scenes** offers separate music and effects controls. Field notes identify the exact Toronto locations, sources, dates and illustrative reading close-ups.
 
-`js/main.js` loads the data and calls it. To connect your chart, set its `dataPath` in the `CHARTS` list in `main.js`.
+## Edit
 
-Each chart must:
+| Path | Responsibility |
+| --- | --- |
+| `index.html`, `css/style.css`, `css/film.css` | Scene copy, framing, navigation and responsive layout |
+| `assets/art/` | Registered 3840 × 2160 waterfront and interior plates and editable drawing sources |
+| `assets/film/` | Landscape and portrait documentary edits, native forward/reverse editions, harbour loops and location credits |
+| `js/film.js`, `js/reel-player.js`, `js/scroll-landing.js`, `js/main.js` | Playback direction, scroll geometry, reading stops, keyboard transport and caption timing |
+| `js/harbour.js`, `js/opening-optic.js` | Shoreline framing, animated water, cutaway lens and optical transition to the film |
+| `js/motion.js`, `js/route-geometry.js` | Neighbourhood boundary and Harbourfront 509 location tracing |
+| `js/opening-optic.js`, `js/prediction.js`, `js/charts/lens.js` | Opening magnifier, estimate and closing X-ray |
+| `js/labs.js`, `js/insets.js`, `js/charts/treemap.js`, `js/charts/libraryRates.js` | Two D3 exhibits and their detailed views |
+| `js/field-notes.js`, `js/local-story.js` | Receipt, neighbourhood lookup and sources |
+| `js/audio.js`, `assets/audio/` | Original score, room tone and interaction effects |
+| `data/`, `data/raw/` | Cleaned data, methods and original source snapshots |
 
-- Draw only inside its own container (`#hook-chart`, `#treemap-chart`, `#grossnet-chart`, `#library-chart`, `#lens-chart`).
-- Read colours from the CSS variables.
-- Handle window resize, for example with a `ResizeObserver` on the container.
-- Skip animation when `prefers-reduced-motion` is set.
-- Keep a text alternative. Update the `<figcaption>` beside your container in `index.html` when your chart's finding changes.
+The five new photographic camera moves can be reproduced with `scripts/build_library_walk.py`. Source locations, credits and licenses are in `assets/film/library-approach-sources.json`. The documentary master edits can be rebuilt from the included source selects with `python3 scripts/build_story_film.py`. Then run `python3 scripts/build_motion_editions.py` to generate the 48 fps motion-interpolated playback editions. Rebuilding needs FFmpeg with libx264 and minterpolate, Pillow and NumPy. The waterfront loop is pre-rendered from the illustration. Run `python3 scripts/build_harbour_loop.py assets/art/waterfront-night.webp assets/film/harbour-night-wide.mp4 --width 1920` (or use 1280 for the mobile edition). This tool uses NumPy, OpenCV, Pillow and FFmpeg. Viewing the website needs only Python 3 and a browser.
 
-If a chart throws an error or its data file fails to load, `main.js` shows a friendly message in that container and the rest of the page keeps working. Details are in the browser console.
+The two future D3 mounts are `coverage` and `gross-net`. The existing prediction and receipt interactions already work at those stops.
 
-D3 is available as the global `d3`. Each stub has a TODO block at the top listing its data, suggested encoding and colours.
-
-## Palette
-
-All colours are in `css/variables.css`. Use the variables and do not add hex values to chart files.
-
-```js
-selection.style('fill', 'var(--teal)');   // use .style, not .attr, for var()
-```
-
-| Variable | Use |
-|---|---|
-| `--paper`, `--card` | Backgrounds |
-| `--ink` | Main text and outlines; safe on every colour here |
-| `--muted` | Secondary text on `--paper` or `--card` only |
-| `--grid` | Light rules and texture |
-| `--peach`, `--rose`, `--teal`, `--lime` | Chart fills; add an `--ink` outline |
-| `--highlight` | Highlighter behind key numbers |
-| `--accent` | Emphasis, focus, marks that must stand out |
-
-Never use colour as the only way to encode meaning. Add a label, pattern or position.
-
-## Git workflow
-
-1. Pull before starting: `git checkout main && git pull`.
-2. Work on your own branch: `git checkout -b feature/treemap`.
-3. Only edit your own chart file unless the team has agreed otherwise.
-4. Push your branch and open a pull request to merge into `main`.
+Ken Chen, Connie Guo and Jacob Zhou · CSC316 · University of Toronto
