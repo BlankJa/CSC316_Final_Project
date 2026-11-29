@@ -83,6 +83,25 @@ export function renderLibraryRates(selector, data) {
     readoutHeading.text(group ? groupHeading(group) : '');
     readoutDetail.text(group ? groupFigures(group) : mode.summary);
   }
+  // The dialog is centred, so a readout that changes height moves the bars under a
+  // resting pointer. Reserve the tallest readout for the current mode and width.
+  function reserveReadout() {
+    const node = readout.node();
+    const probe = node.cloneNode(true);
+    probe.removeAttribute('role');
+    probe.setAttribute('aria-hidden', 'true');
+    Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', minHeight: '', width: node.getBoundingClientRect().width + 'px' });
+    node.after(probe);
+    const [heading, detail] = probe.children;
+    let tallest = 0;
+    for (const group of [null, ...groups]) {
+      heading.textContent = group ? groupHeading(group) : '';
+      detail.textContent = group ? groupFigures(group) : mode.summary;
+      tallest = Math.max(tallest, probe.getBoundingClientRect().height);
+    }
+    probe.remove();
+    node.style.minHeight = Math.ceil(tallest) + 'px';
+  }
   function togglePin(group) {
     pinned = pinned === group ? null : group;
     showDetails(pinned);
@@ -127,7 +146,8 @@ export function renderLibraryRates(selector, data) {
     axisLabel.attr('x', left).attr('y', height - 3).text(mode.axis);
     bars.attr('transform', (_, i) => 'translate(0,' + (top + i * rowHeight) + ')')
       .attr('aria-label', details);
-    hitTargets.attr('width', width).attr('height', rowHeight - 5);
+    // Rows touch, so a pointer between two bars always belongs to one of them.
+    hitTargets.attr('width', width).attr('height', rowHeight);
     names.attr('x', narrow ? left : 0).attr('y', narrow ? 16 : barTop + 3);
     populations.attr('x', narrow ? width - 2 : 0).attr('y', narrow ? 16 : barTop + 22)
       .attr('text-anchor', narrow ? 'end' : 'start');
@@ -137,6 +157,7 @@ export function renderLibraryRates(selector, data) {
     const update = selection => duration ? selection.transition().duration(duration).ease(d3.easeCubicInOut) : selection;
     update(marks).attr('width', d => x(d[mode.field]) - left);
     update(values).attr('x', d => x(d[mode.field]) + 7);
+    reserveReadout();
   }
 
   function setMode(next, animate) {
