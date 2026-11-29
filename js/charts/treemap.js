@@ -2,7 +2,6 @@
 // Spending lenses and receipts group signed expense lines from the same workbook.
 const detailFile = new URL('../../data/operating_budget_2025_lines.csv', import.meta.url);
 const all = 'All spending';
-const swatches = ['--peach', '--rose', '--teal', '--lime'];
 const programs = {
   'Toronto Transit Commission - Conventional': ['TTC conventional transit', 'TTC transit', 'category', 'item'],
   "Children's Services": ['Children’s Services', 'Child care', 'service_line', 'category'],
@@ -182,8 +181,10 @@ export async function renderTreemap(selector, data, options = {}) {
       const fraction = valueFor(s) / s.cents;
       const tile = d3.select(this).style('left',d.x0+'px').style('top',d.y0+'px')
         .style('width',w+'px').style('height',h+'px')
-        .style('--service-fill',s.rank < 4 ? 'var(' + swatches[s.rank] + ')' : 'var(--card)')
-        .classed('top-four',s.rank < 4).classed('has-lens',lens !== all)
+        .style('--service-fill', s.service === 'Toronto Public Library' ? 'var(--amber-tint)'
+          : s.rank < 4 ? 'var(--ledger-tint)' : 'var(--sheet)')
+        .classed('top-four',s.rank < 4).classed('is-library',s.service === 'Toronto Public Library')
+        .classed('has-lens',lens !== all)
         .classed('compact',w < 120 || h < 80).classed('tiny',w < 74 || h < 54)
         .attr('aria-pressed',receipt.property('open') && s === selected)
         .attr('aria-label',s.name + ', rank ' + (s.rank + 1) + ', gross CAD ' + cad.format(s.cents/100)
@@ -228,6 +229,8 @@ export async function renderTreemap(selector, data, options = {}) {
   receipt.on('toggle', () => {
     if (view === 'Map') map.selectAll('button').attr('aria-pressed',d => receipt.property('open') && d.data === selected);
   });
+  // Open on the library's receipt: the act's worked example.
+  receipt.property('open', true);
   setLens(all);
   new ResizeObserver(() => { if (view === 'Map') drawMap(); }).observe(map.node());
 }

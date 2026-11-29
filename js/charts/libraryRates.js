@@ -1,168 +1,150 @@
-// Panel 4. Physical library branches per 10,000 residents for three neighbourhood income groups,
-// on one zero-based scale. Hover or keyboard focus reveals the counts behind each rate, including
-// the rate when branches closed for renovation are left out.
-import { createTooltip } from '../utils/tooltip.js';
+// Act V: branches ÷ residents = branches per 10,000 residents, for three neighbourhood income groups.
+// Three linked columns, each on its own zero-based scale. Readers first see only the branch counts
+// (Lower leads, 35), guess the per-resident ranking, then reveal residents and rates (Higher leads).
+// Hover, focus or click a row to highlight it in every column and read its numerator and denominator.
+import { announce, onReset } from '../story.js';
 
-const fills = { Lower: '--rose', Middle: '--teal', Higher: '--lime' };
+const ORDER = ['Lower', 'Middle', 'Higher'];
 const rate = d3.format('.3f');
 const count = d3.format(',');
-const income = n => 'CAD ' + count(n);
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function range(d) {
-  if (d.income_above === null) return '≤ ' + income(d.income_up_to);
-  if (d.income_up_to === null) return '> ' + income(d.income_above);
-  return income(d.income_above) + '–' + d3.format(',')(d.income_up_to);
+  if (d.income_above === null) return 'up to $' + count(d.income_up_to);
+  if (d.income_up_to === null) return 'above $' + count(d.income_above);
+  return '$' + count(d.income_above) + '–' + count(d.income_up_to);
 }
 
 function details(d) {
-  return d.income_group + ' income (' + range(d) + '): ' + count(d.branches) + ' branches for '
-    + count(d.population) + ' residents in ' + d.neighbourhoods + ' neighbourhoods, '
-    + d.neighbourhoods_without_branch + ' of them with no branch. Open when downloaded: '
-    + count(d.branches_open) + ' branches, ' + rate(d.branches_open_per_10k) + ' per 10,000.';
+  return `${d.income_group} income: ${count(d.branches)} branches ÷ ${count(d.population)} residents = ${rate(d.branches_per_10k)} per 10,000. `
+    + `${d.neighbourhoods} neighbourhoods, ${d.neighbourhoods_without_branch} with no branch inside. `
+    + `Counting only branches open when the inventory was downloaded: ${count(d.branches_open)}, ${rate(d.branches_open_per_10k)} per 10,000.`;
 }
 
-export function renderLibraryRates(selector, data, options = {}) {
-  const groups = Object.keys(fills).map(name => {
-    const row = data.find(d => d.income_group === name);
+export function renderLibraryRates(selector, data) {
+  const groups = ORDER.map((name) => {
+    const row = data.find((d) => d.income_group === name);
     const numbers = ['population', 'branches', 'branches_open', 'branches_per_10k', 'branches_open_per_10k'];
-    if (!row || !numbers.every(key => Number.isFinite(row[key]))) throw new Error('Missing library figures for ' + name);
-    return { ...row, fill: fills[name] };
+    if (!row || !numbers.every((key) => Number.isFinite(row[key]))) throw new Error('Missing library figures for ' + name);
+    return row;
   });
-  const [lower, , higher] = groups;
-  const gap = Math.round((higher.branches_per_10k / lower.branches_per_10k - 1) * 100);
-  const summary = 'Higher-income neighbourhoods have ' + rate(higher.branches_per_10k)
-    + ' physical branches per 10,000 residents, about ' + gap + '% above the lower-income group’s '
-    + rate(lower.branches_per_10k) + '.';
+  const lower = groups[0];
+  const top = groups.reduce((a, b) => (b.branches_per_10k > a.branches_per_10k ? b : a));
+  const gap = Math.round((top.branches_per_10k / lower.branches_per_10k - 1) * 1000) / 10;
+  const summary = `${top.income_group}-income neighbourhoods have ${rate(top.branches_per_10k)} physical branches per 10,000 residents, about ${gap}% above the lower-income group’s ${rate(lower.branches_per_10k)}.`;
 
-  const host = d3.select(selector);
-  host.selectAll('*').remove();
-  const panel = host.append('div').attr('class', 'library-compare');
-  panel.append('p').attr('class', 'library-help')
-    .text('Physical branches per 10,000 residents · Click a bar to keep its counts below; click again to clear');
-  const plot = panel.append('svg').attr('role', 'group').attr('class', 'library-bars').attr('aria-label', summary);
-  const axis = plot.append('g').attr('class', 'library-axis');
-  const axisLabel = plot.append('text').attr('class', 'library-axis-label').text('Branches per 10,000 residents');
-  const bars = plot.selectAll('g.library-bar').data(groups).join('g')
-    .attr('class', 'library-bar').attr('tabindex', 0).attr('role', 'button').attr('aria-pressed', 'false')
-    .attr('aria-label', details);
-  bars.append('rect').attr('class', 'library-bar-fill').style('fill', d => 'var(' + d.fill + ')');
-  const names = bars.append('text').attr('class', 'library-bar-label');
-  names.append('tspan').attr('class', 'library-bar-name').text(d => d.income_group + ' income');
-  names.append('tspan').attr('class', 'library-bar-range').attr('dy', '1.25em').text(range);
-  const values = bars.append('text').attr('class', 'library-bar-value');
-  const readout = panel.append('p').attr('class', 'library-readout').attr('aria-live', 'polite').text(summary);
-
-  const tooltip = createTooltip();
-  const tip = d => d.income_group + ' income · ' + range(d) + '\n'
-    + rate(d.branches_per_10k) + ' per 10,000 (' + count(d.branches) + ' branches)\n'
-    + 'Open when downloaded: ' + rate(d.branches_open_per_10k) + ' (' + count(d.branches_open) + ')';
-  // Pinned tooltips sit beside their bar instead of following the pointer: right of the value
-  // label when that fits inside the card, otherwise under the end of the bar.
-  const pin = d => {
-    const bar = bars.filter(g => g === d);
-    const box = bar.select('.library-bar-fill').node().getBoundingClientRect();
-    if (box.bottom < 0 || box.top > window.innerHeight) { tooltip.hide(); return; }
-    tooltip.show({ clientX: 0, clientY: 0 }, tip(d));
-    const el = [...document.querySelectorAll('.chart-tooltip')].find(node => !node.hidden);
-    const label = bar.select('.library-bar-value').node().getBoundingClientRect();
-    const card = panel.node().getBoundingClientRect();
-    const gap = 8;
-    let x = label.right + gap;
-    let y = box.top;
-    if (x + el.offsetWidth > card.right - gap) {
-      x = Math.max(card.left + gap, box.right - el.offsetWidth);
-      y = box.bottom + gap;
-    }
-    el.style.left = x + 'px';
-    el.style.top = y + 'px';
+  const scales = {
+    branches: d3.scaleLinear().domain([0, 40]),
+    population: d3.scaleLinear().domain([0, 1100000]),
+    rate: d3.scaleLinear().domain([0, 0.45]),
   };
-  // Hover previews a group with a tooltip that follows the pointer. Click, Enter or Space pins it:
-  // the readout keeps its counts and the tooltip stays beside its bar until it is unpinned.
+  const pct = (scale, v) => `${(scale(v) * 100).toFixed(2)}%`;
+  scales.branches.range([0, 1]);
+  scales.population.range([0, 1]);
+  scales.rate.range([0, 1]);
+
+  const host = d3.select(selector).html('');
+  const panel = host.append('div').attr('class', 'rates');
+
+  const guess = panel.append('div').attr('class', 'guess');
+  guess.append('span').attr('class', 'guess__label').attr('id', 'rates-guess').text('Which group has the most branches per resident?');
+  const options = guess.append('div').attr('class', 'guess__options').attr('role', 'group').attr('aria-labelledby', 'rates-guess')
+    .selectAll('button').data(groups).join('button')
+    .attr('class', 'button').attr('type', 'button').attr('aria-pressed', 'false').text((d) => d.income_group);
+  const revealButton = guess.append('button').attr('class', 'button button--primary').attr('type', 'button').text('Divide by residents');
+  const result = guess.append('p').attr('class', 'guess__result').attr('aria-live', 'polite');
+
+  const grid = panel.append('div').attr('class', 'rates__grid').attr('role', 'table').attr('aria-label', 'Library branches per resident by neighbourhood income group');
+  const head = grid.append('div').attr('class', 'rates__row rates__row--head').attr('role', 'row');
+  head.append('span').attr('role', 'columnheader').text('Income group');
+  head.append('span').attr('role', 'columnheader').html('Physical branches');
+  head.append('span').attr('role', 'columnheader').attr('class', 'rates__later').html('<i aria-hidden="true">÷</i> Residents');
+  head.append('span').attr('role', 'columnheader').attr('class', 'rates__later').html('<i aria-hidden="true">=</i> Per 10,000 residents');
+
+  const rows = grid.selectAll('div.rates__row--data').data(groups).join('div')
+    .attr('class', 'rates__row rates__row--data').attr('role', 'row').attr('tabindex', 0)
+    .attr('aria-pressed', 'false').attr('aria-label', details);
+  const name = rows.append('span').attr('class', 'rates__name').attr('role', 'rowheader');
+  name.append('b').text((d) => d.income_group);
+  name.append('small').text((d) => `${range(d)} median income · ${d.neighbourhoods} neighbourhoods`);
+
+  function barCell(cls, key, format, scale) {
+    const cell = rows.append('span').attr('class', `rates__cell ${cls}`).attr('role', 'cell');
+    const track = cell.append('span').attr('class', 'rates__track');
+    track.append('span').attr('class', 'rates__bar').style('--w', (d) => pct(scale, d[key]));
+    cell.append('span').attr('class', 'rates__value').text((d) => format(d[key]));
+    return cell;
+  }
+  barCell('rates__cell--branches', 'branches', count, scales.branches);
+  barCell('rates__cell--population rates__later', 'population', count, scales.population);
+  const rateCells = barCell('rates__cell--rate rates__later', 'branches_per_10k', rate, scales.rate);
+  rateCells.filter((d) => d === top).append('span').attr('class', 'rates__flag').text(`about ${gap}% above Lower`);
+
+  const axes = grid.append('div').attr('class', 'rates__row rates__row--axis').attr('aria-hidden', 'true');
+  axes.append('span');
+  [['rates__axis', scales.branches, [0, 20, 40], count], ['rates__axis rates__later', scales.population, [0, 500000, 1000000], (v) => (v ? d3.format('~s')(v) : '0')],
+    ['rates__axis rates__later', scales.rate, [0, 0.2, 0.4], (v) => (v ? d3.format('.1f')(v) : '0')]].forEach(([cls, scale, ticks, format]) => {
+    const axis = axes.append('span').attr('class', cls);
+    ticks.forEach((t) => axis.append('span').style('left', pct(scale, t)).text(format(t)));
+  });
+
+  const readout = panel.append('p').attr('class', 'rates__readout').attr('aria-live', 'polite');
+
+  let revealed = false;
   let pinned = null;
-  let hovered = null;
-  const show = d => {
-    bars.classed('is-active', g => g === d || g === pinned).classed('is-pinned', g => g === pinned)
-      .attr('aria-pressed', g => String(g === pinned));
-    readout.text(d ? details(d) : summary);
-  };
-  const placePinned = () => { if (pinned && !hovered) pin(pinned); };
-  const preview = (event, d) => {
-    hovered = d;
-    show(d);
-    if (d === pinned || !event) pin(d); else tooltip.show(event, tip(d));
-  };
-  const restore = () => {
-    hovered = null;
-    show(pinned);
-    if (pinned) pin(pinned); else tooltip.hide();
-  };
-  const toggle = d => {
-    pinned = pinned === d ? null : d;
-    show(pinned ?? d);
-    if (pinned) pin(pinned);
-    else if (!hovered) tooltip.hide();
-  };
-  // Pressing on another bar blurs the previously clicked one before its click lands; restoring
-  // on that blur would briefly flash the old pin, so blur only acts when no bar is under the pointer.
-  let pointerOver = false;
-  bars.on('pointerenter', (event, d) => { pointerOver = true; preview(event, d); })
-    .on('pointerleave', () => { pointerOver = false; restore(); })
-    .on('pointermove', (event, d) => { if (d !== pinned) tooltip.move(event); })
-    // Mouse clicks also focus the bar; only keyboard focus should preview it.
-    .on('focus', function (_, d) { if (this.matches(':focus-visible')) preview(null, d); })
-    .on('blur', () => { if (!pointerOver) restore(); })
-    .on('click', (_, d) => toggle(d))
-    .on('keydown', (event, d) => {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(d); }
-      else if (event.key === 'Escape' && pinned) { pinned = null; show(d); pin(d); }
-    });
-  window.addEventListener('scroll', placePinned, { passive: true });
+  let guessed = null;
 
-  let drawn = false;
-  function render() {
-    const width = plot.node().clientWidth;
-    if (!width) return;
-    const narrow = width < 480;
-    const left = narrow ? 8 : 150;
-    const right = width - (narrow ? 64 : 220);
-    const rowHeight = narrow ? 82 : 96;
-    const top = 8;
-    const height = top + rowHeight * groups.length + 44;
-    const x = d3.scaleLinear().domain([0, d3.max(groups, d => d.branches_per_10k)]).nice(5).range([left, right]);
-    const y = d3.scaleBand().domain(groups.map(d => d.income_group)).range([top, top + rowHeight * groups.length])
-      .paddingInner(narrow ? 0.28 : 0.4);
-    const barHeight = narrow ? y.bandwidth() * 0.48 : y.bandwidth();
-    const barTop = narrow ? y.bandwidth() - barHeight : 0;
-    const baseline = top + rowHeight * groups.length;
-
-    plot.attr('viewBox', [0, 0, width, height]).style('height', height + 'px');
-    axis.attr('transform', 'translate(0,' + baseline + ')')
-      .call(d3.axisBottom(x).ticks(narrow ? 3 : 5).tickSize(-(baseline - top)).tickPadding(6).tickFormat(d3.format('.2f')));
-    axis.select('.domain').remove();
-    axisLabel.attr('x', right).attr('y', height - 4).attr('text-anchor', 'end');
-    bars.attr('transform', d => 'translate(0,' + y(d.income_group) + ')');
-    names.attr('x', narrow ? left : left - 12).attr('y', narrow ? 14 : barHeight / 2 - 4)
-      .attr('text-anchor', narrow ? 'start' : 'end');
-    names.selectAll('tspan').attr('x', narrow ? left : left - 12);
-    if (narrow) names.select('.library-bar-range').attr('dx', '0.5em').attr('dy', 0).attr('x', null);
-    else names.select('.library-bar-range').attr('dx', null).attr('dy', '1.25em');
-
-    values.text(d => rate(d.branches_per_10k) + (d === higher && !narrow ? ' · about ' + gap + '% above Lower' : ''));
-    const fill = bars.select('.library-bar-fill').attr('x', left).attr('y', barTop).attr('height', barHeight);
-    values.attr('y', barTop + barHeight / 2).attr('dy', '0.35em');
-    const grow = !drawn && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    drawn = true;
-    const end = d => x(d.branches_per_10k);
-    if (grow) {
-      fill.attr('width', 0).transition().duration(600).attr('width', d => end(d) - left);
-      values.attr('x', left + 8).transition().duration(600).attr('x', d => end(d) + 8);
-    } else {
-      fill.interrupt().attr('width', d => end(d) - left);
-      values.interrupt().attr('x', d => end(d) + 8);
-    }
-    placePinned();
+  function highlight(d) {
+    rows.classed('is-active', (g) => g === d || g === pinned)
+      .attr('aria-pressed', (g) => String(g === pinned));
+    readout.text(d ? details(d) : revealed ? summary : 'Lower-income neighbourhoods have the most branches: 35. Guess before dividing by residents.');
   }
 
-  render();
-  new ResizeObserver(() => render()).observe(plot.node());
+  function describe() {
+    if (!revealed) { result.text(guessed ? `You picked ${guessed.income_group}. Now divide by residents.` : ''); return; }
+    const lead = `${top.income_group} leads with ${top.branches} branches for ${count(top.population)} residents.`;
+    if (!guessed) result.text(lead);
+    else if (guessed === top) result.text(`You picked ${guessed.income_group}. Right: ${lead}`);
+    else result.text(`You picked ${guessed.income_group}. ${lead}`);
+  }
+
+  function reveal() {
+    revealed = true;
+    panel.classed('is-revealed', true).classed('is-animated', !reduceMotion());
+    revealButton.property('hidden', true);
+    describe();
+    highlight(pinned);
+    announce('residents');
+  }
+
+  rows
+    .on('pointerenter', (_, d) => highlight(d))
+    .on('pointerleave', () => highlight(pinned))
+    .on('focus', (_, d) => highlight(d))
+    .on('blur', () => highlight(pinned))
+    .on('click', (_, d) => { pinned = pinned === d ? null : d; highlight(pinned ?? d); })
+    .on('keydown', (event, d) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pinned = pinned === d ? null : d; highlight(pinned ?? d); }
+      if (event.key === 'Escape') { pinned = null; highlight(d); }
+    });
+  options.on('click', (_, d) => {
+    guessed = d;
+    options.attr('aria-pressed', (o) => String(o === d));
+    describe();
+  });
+  revealButton.on('click', reveal);
+
+  onReset(() => {
+    revealed = false;
+    pinned = null;
+    guessed = null;
+    options.attr('aria-pressed', 'false');
+    panel.classed('is-revealed', false);
+    revealButton.property('hidden', false);
+    describe();
+    highlight(null);
+  });
+
+  describe();
+  highlight(null);
 }

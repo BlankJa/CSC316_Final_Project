@@ -1,29 +1,106 @@
-/* Panel 4. Colours and typefaces come from the shared story palette. */
-.library-compare {
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--sand);
-  border-radius: var(--radius);
-  padding: clamp(12px, 2vw, 24px);
-  font: 500 var(--text-small)/1.45 var(--font-sans);
-  min-height: inherit;
-  display: flex;
-  flex-direction: column;
+/* Act V: branches ÷ residents = per 10,000. One hue for all three income groups so no group
+   reads as better or worse; the highlighted row uses the darker lake for every column. */
+.rates { font-family: var(--font-ui); }
+.rates__grid { margin-top: var(--space-5); }
+.rates__row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1.1fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-2);
 }
-p.library-help { color: var(--muted); font-size: .8rem; margin: 0 0 9px; }
-.library-bars { display: block; width: 100%; overflow: visible; }
-.library-axis text { fill: var(--muted); font: 11px var(--font-sans); }
-.library-axis line { stroke: var(--grid); }
-.library-axis-label { fill: var(--muted); font: 600 11px var(--font-sans); }
-.library-bar { cursor: pointer; outline: none; }
-.library-bar-fill { stroke: var(--ink); stroke-width: 1.5; }
-.library-bar.is-active .library-bar-fill, .library-bar:focus-visible .library-bar-fill { stroke-width: 3; }
-.library-bar.is-pinned .library-bar-fill { stroke-dasharray: 6 3; }
-.library-bar:focus-visible .library-bar-fill { stroke: var(--accent); }
-.library-bar-name { fill: var(--ink); font: 650 14px var(--font-sans); }
-.library-bar-range { fill: var(--muted); font: 500 12px var(--font-sans); }
-.library-bar-value {
-  fill: var(--ink); stroke: var(--card); stroke-width: 4px; paint-order: stroke;
-  font: 700 17px var(--font-display); font-variant-numeric: tabular-nums;
+.rates__row--head {
+  padding-top: 0;
+  border-bottom: 1px solid var(--ink);
+  font-size: var(--text-small);
+  font-weight: 650;
 }
-p.library-readout { border-top: 1px solid var(--grid); margin: auto 0 0; padding-top: 12px; font-size: .9rem; min-height: 4.4em; }
+.rates__row--head i {
+  margin-right: var(--space-1);
+  font-family: var(--font-figures);
+  font-style: normal;
+  font-size: 1.25rem;
+  color: var(--amber-ink);
+}
+.rates__row--data {
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease;
+}
+.rates__row--data:focus-visible { box-shadow: inset 0 0 0 2px var(--lake); }
+.rates__row--data.is-active { background: var(--paper); }
+.rates__row--data[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--ink); }
+.rates__name b {
+  display: block;
+  font-family: var(--font-display);
+  font-stretch: 85%;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.rates__name small { display: block; margin-top: 2px; color: var(--ink-soft); font-size: var(--text-micro); line-height: 1.35; }
+
+.rates__cell { position: relative; display: grid; gap: var(--space-1); }
+.rates__track { position: relative; height: 22px; border-left: 1.5px solid var(--ink); }
+.rates__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  background: var(--lake-tint);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.rates__row--data.is-active .rates__bar { background: var(--lake); }
+.rates__value { font-family: var(--font-display); font-stretch: 88%; font-size: 1.125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.rates__cell--rate .rates__value { font-size: 1.5rem; font-weight: 760; }
+.rates__flag {
+  justify-self: start;
+  padding: 1px var(--space-2);
+  background: var(--amber);
+  color: var(--night);
+  font-size: var(--text-micro);
+  font-weight: 650;
+}
+
+.rates__row--axis { padding-top: var(--space-1); border: 0; }
+.rates__axis { position: relative; height: 1.2em; color: var(--ink-soft); font-family: var(--font-figures); font-size: var(--text-micro); }
+.rates__axis span { position: absolute; top: 0; transform: translateX(-50%); }
+.rates__axis span:first-child { transform: none; }
+
+/* Before the reveal: residents and rates are held back */
+.rates__later { opacity: 0.12; }
+.rates__later .rates__bar { width: 0; }
+.rates__later .rates__value,
+.rates__later .rates__flag { visibility: hidden; }
+.rates__row--head .rates__later,
+.rates__row--axis .rates__later { opacity: 0.3; }
+.rates.is-revealed .rates__later { opacity: 1; }
+.rates.is-revealed .rates__later .rates__bar { width: var(--w); }
+.rates.is-revealed .rates__later .rates__value,
+.rates.is-revealed .rates__later .rates__flag { visibility: visible; }
+.rates.is-animated .rates__later { transition: opacity 0.5s var(--ease-out); }
+.rates.is-animated .rates__later .rates__bar { transition: width 0.9s var(--ease-out); }
+.rates.is-animated .rates__cell--rate,
+.rates.is-animated .rates__cell--rate .rates__bar { transition-delay: 0.6s; }
+
+.rates__readout {
+  max-width: var(--measure);
+  min-height: 4.5em;
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-text);
+  font-size: var(--text-body);
+}
+
+@media (max-width: 47.99rem) {
+  .rates__row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); }
+  .rates__row > :first-child { grid-column: 1 / -1; }
+  .rates__row--head > :first-child { display: none; }
+  .rates__row--axis > :first-child { display: none; }
+  .rates__row--head { font-size: var(--text-micro); }
+  .rates__name b { font-size: 1.125rem; }
+  .rates__value { font-size: 0.875rem; }
+  .rates__cell--rate .rates__value { font-size: 1.125rem; }
+  /* Three narrow columns only have room for the zero and end ticks */
+  .rates__axis span:nth-child(2) { display: none; }
+  .rates__axis span:last-child { transform: translateX(-100%); }
+}

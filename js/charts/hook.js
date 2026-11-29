@@ -1,78 +1,69 @@
-// Hook: 158 schematic dots, 69 of which fade to hollow as a counter climbs.
+// Act II: 158 schematic dots, one per neighbourhood. The reader sets an estimate, which tints
+// that many dots, then reveals the 69 neighbourhoods with no physical branch inside (hollow).
 // The dots are not a map and dot order is arbitrary: no dot stands for a real neighbourhood.
+import { announce, onReset } from '../story.js';
 
-const CELL_TARGET = 44;
-const CELL_MAX = 46;
-const MIN_COLUMNS = 14;
-const MAX_COLUMNS = 20;
-const HOLD_MS = 500;
-const SPREAD_MS = 2200;
-const FADE_MS = 350;
+const CELL_TARGET = 40;
+const CELL_MAX = 42;
+const MIN_COLUMNS = 12;
+const MAX_COLUMNS = 18;
+const SPREAD_MS = 1600;
+const FADE_MS = 320;
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function renderHook(selector, data, options = {}) {
+export function renderHook(selector, data) {
   const { neighbourhoods: total, without_branch: without, branches } = data;
   if (!(total > 0) || !(without >= 0) || without > total || !(branches > 0)) {
     throw new Error('hook_summary.json has missing or inconsistent values');
   }
-
   const withBranch = total - without;
   const percent = (count) => `${((count / total) * 100).toFixed(1)}%`;
 
-  const container = d3.select(selector);
-  container.selectAll('*').remove();
+  const root = d3.select(selector).html('').append('div').attr('class', 'hook');
 
-  const root = container.append('div').attr('class', 'hook');
+  // Estimate controls
+  const guess = root.append('div').attr('class', 'guess');
+  const estimate = guess.append('div').attr('class', 'hook__estimate');
+  estimate.append('label').attr('for', 'hook-estimate').text('Your estimate');
+  const slider = estimate.append('input')
+    .attr('id', 'hook-estimate').attr('class', 'hook__slider').attr('type', 'range')
+    .attr('min', 0).attr('max', total).attr('step', 1).property('value', Math.round(total / 2));
+  const output = estimate.append('output').attr('for', 'hook-estimate');
+  const revealButton = guess.append('button').attr('class', 'button button--primary').attr('type', 'button')
+    .text('Reveal the count');
+  const replayButton = guess.append('button').attr('class', 'button').attr('type', 'button')
+    .text('Replay').property('hidden', true);
+  const result = guess.append('p').attr('class', 'guess__result').attr('aria-live', 'polite');
 
-  const stats = root.append('div').attr('class', 'hook__stats');
-  const countStat = stats.append('p').attr('class', 'stat stat--surprise stat--highlight');
-  const countText = countStat.append('span').attr('class', 'hook__num');
-  countStat.append('span').attr('class', 'stat__label')
-    .text(`of ${total} neighbourhoods have no physical library branch inside their boundaries`);
-  const percentStat = stats.append('p').attr('class', 'stat');
-  const percentText = percentStat.append('span').attr('class', 'hook__num');
-  percentStat.append('span').attr('class', 'stat__label').text('of all neighbourhoods');
-  const branchStat = stats.append('p').attr('class', 'stat');
-  branchStat.append('span').attr('class', 'hook__num').text(branches);
-  branchStat.append('span').attr('class', 'stat__label').text('library branches');
-
-  const gridColumn = root.append('div').attr('class', 'hook__grid');
+  const body = root.append('div').attr('class', 'hook__body');
+  const gridColumn = body.append('div').attr('class', 'hook__grid');
   const svg = gridColumn.append('svg')
     .attr('role', 'img')
-    .attr('aria-label', `Schematic of ${total} dots, one per neighbourhood. ${withBranch} are filled and ${without} are hollow: ${percent(without)} of neighbourhoods have no branch inside their boundaries.`);
+    .attr('aria-label', `Schematic of ${total} dots, one per neighbourhood. After the reveal, ${withBranch} are filled and ${without} are hollow: ${percent(without)} of neighbourhoods have no branch inside their boundaries.`);
 
-  const footer = root.append('div').attr('class', 'hook__footer');
-  const key = footer.append('div');
-
-  const replay = footer.append('button')
-    .attr('class', 'hook__replay')
-    .attr('type', 'button')
-    .text('Replay')
-    .property('hidden', prefersReducedMotion());
-
-  key.append('p').attr('class', 'hook__schematic')
-    .text('Schematic - each dot is one neighbourhood, not drawn to location');
-
-  const legend = key.append('p').attr('class', 'hook__legend');
+  const answer = body.append('div').attr('class', 'hook__answer');
+  const num = answer.append('p').attr('class', 'hook__num');
+  const numValue = num.append('span');
+  num.append('small').text(` / ${total}`);
+  const answerLabel = answer.append('p').attr('class', 'hook__answer-label');
+  const legend = answer.append('p').attr('class', 'hook__legend');
   legend.append('span').html(`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" style="fill:var(--lake);stroke:var(--lake);stroke-width:1.5"/></svg>${withBranch} with a branch inside`);
-  legend.append('span').html(`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" style="fill:none;stroke:var(--brick);stroke-width:1.5"/></svg>${without} without a branch inside`);
+  legend.append('span').html(`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" style="fill:none;stroke:var(--amber-ink);stroke-width:1.5"/></svg>${without} with no branch inside`);
+  legend.append('span').html(`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" style="fill:var(--amber-tint);stroke:var(--lake);stroke-width:1.5"/></svg>Your estimate, before the reveal`);
+  answer.append('p').attr('class', 'hook__order')
+    .text('Each dot is one neighbourhood, not drawn to location. Dot order is arbitrary.');
 
-  key.append('p').attr('class', 'hook__order')
-    .text('Dot order is arbitrary. A dot does not identify a specific neighbourhood.');
+  const dots = svg.selectAll('circle').data(d3.range(total)).join('circle').style('stroke-width', 1.5);
 
-  const dots = svg.selectAll('circle')
-    .data(d3.range(total))
-    .join('circle')
-    .style('fill', 'var(--lake)')
-    .style('stroke-width', 1.5);
+  // D3 cannot interpolate var(), so transitions use the resolved colours.
+  const css = getComputedStyle(document.documentElement);
+  const colour = (name) => css.getPropertyValue(name).trim();
+  const lake = colour('--lake');
+  const amberInk = colour('--amber-ink');
+  const amberTint = colour('--amber-tint');
 
-  const hollowDots = dots.filter((d) => d >= withBranch);
-
-  // D3 cannot interpolate var(), so the stroke transition uses the resolved colours.
-  const rootStyle = getComputedStyle(document.documentElement);
-  const lake = rootStyle.getPropertyValue('--lake').trim();
-  const brick = rootStyle.getPropertyValue('--brick').trim();
+  let revealed = false;
 
   function layout() {
     const width = gridColumn.node().clientWidth;
@@ -87,65 +78,74 @@ export function renderHook(selector, data, options = {}) {
       .attr('r', cell * 0.34);
   }
 
+  const estimateValue = () => Number(slider.property('value'));
+  const isEstimated = (d) => d >= total - estimateValue();
+
+  function showEstimate() {
+    const value = estimateValue();
+    output.text(value);
+    if (revealed) return;
+    dots.interrupt()
+      .style('fill', (d) => (isEstimated(d) ? amberTint : lake))
+      .style('fill-opacity', 1)
+      .style('stroke', lake);
+  }
+
   function setCount(count) {
-    countText.text(count);
-    percentText.text(percent(count));
+    numValue.text(count);
   }
 
-  function stop() {
-    dots.interrupt();
-    stats.interrupt();
+  function describe() {
+    const value = estimateValue();
+    const gap = value - without;
+    const offBy = gap === 0 ? 'exactly right' : `${Math.abs(gap)} too ${gap > 0 ? 'high' : 'low'}`;
+    answerLabel.text(`neighbourhoods, ${percent(without)}, have no physical library branch inside their boundaries.`);
+    result.text(`You estimated ${value}: ${offBy}. The 100 branches sit inside ${withBranch} neighbourhoods.`);
   }
 
-  function showFinal() {
-    stop();
-    dots
-      .style('fill-opacity', (d) => (d >= withBranch ? 0 : 1))
-      .style('stroke', (d) => (d >= withBranch ? brick : lake));
-    setCount(without);
-  }
+  function reveal() {
+    revealed = true;
+    revealButton.property('hidden', true);
+    replayButton.property('hidden', false);
+    slider.property('disabled', true);
+    describe();
+    announce('count');
 
-  function showLit() {
-    stop();
-    dots.style('fill-opacity', 1).style('stroke', lake);
-    setCount(0);
-  }
-
-  function play() {
-    if (prefersReducedMotion()) {
-      showFinal();
+    const hollow = dots.filter((d) => d >= withBranch);
+    dots.filter((d) => d < withBranch).interrupt().style('fill', lake).style('fill-opacity', 1).style('stroke', lake);
+    if (reduceMotion()) {
+      hollow.interrupt().style('fill-opacity', 0).style('stroke', amberInk);
+      setCount(without);
       return;
     }
-    showLit();
     const steps = Math.max(1, without - 1);
-    hollowDots.transition()
-      .delay((d) => HOLD_MS + ((d - withBranch) / steps) * SPREAD_MS)
+    hollow.interrupt().style('fill', lake).style('fill-opacity', 1).style('stroke', lake)
+      .transition()
+      .delay((d) => ((d - withBranch) / steps) * SPREAD_MS)
       .duration(FADE_MS)
       .style('fill-opacity', 0)
-      .style('stroke', brick);
-    stats.transition()
-      .delay(HOLD_MS)
-      .duration(SPREAD_MS + FADE_MS)
-      .ease(d3.easeLinear)
+      .style('stroke', amberInk);
+    num.interrupt().transition().duration(SPREAD_MS + FADE_MS).ease(d3.easeCubicOut)
       .tween('count', () => (t) => setCount(Math.round(t * without)));
   }
 
-  layout();
-  new ResizeObserver(layout).observe(gridColumn.node());
-  replay.on('click', play);
-
-  if (prefersReducedMotion()) {
-    showFinal();
-    return;
+  function resetHook() {
+    revealed = false;
+    revealButton.property('hidden', false);
+    replayButton.property('hidden', true);
+    slider.property('disabled', false).property('value', Math.round(total / 2));
+    numValue.text('?');
+    answerLabel.text('neighbourhoods have no physical branch inside. Set your estimate, then reveal.');
+    result.text('');
+    showEstimate();
   }
 
-  showLit();
-  // Start once most of the grid is on screen, even if the viewport is shorter than the grid.
-  const startThreshold = Math.min(0.75, (window.innerHeight * 0.7) / svg.node().getBoundingClientRect().height);
-  const startObserver = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    startObserver.disconnect();
-    play();
-  }, { threshold: startThreshold });
-  startObserver.observe(svg.node());
+  slider.on('input', showEstimate);
+  revealButton.on('click', reveal);
+  replayButton.on('click', () => { revealed = false; showEstimate(); reveal(); });
+  onReset(resetHook);
+
+  layout();
+  new ResizeObserver(layout).observe(gridColumn.node());
+  resetHook();
 }

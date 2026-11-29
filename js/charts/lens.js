@@ -11,8 +11,8 @@ const LAYERS = [
   {
     key: 'definitions',
     label: 'Definitions (gross/net)',
-    headline: "Gross budget: Children's Services <b>CAD 1,672.5M</b> vs Library <b>CAD 268.9M</b>",
-    xray: "Net: Children's Services <b>CAD 94.8M</b> vs Library <b>CAD 247.1M</b> — the ranking reverses.",
+    headline: 'Gross budget: Children’s Services <b>CAD 1,672.5M</b> vs Library <b>CAD 268.9M</b>',
+    xray: 'Net: Children’s Services <b>CAD 94.8M</b> vs Library <b>CAD 247.1M</b>. The ranking reverses.',
   },
   {
     key: 'population',
@@ -51,7 +51,7 @@ export function renderLens(selector, data, options = {}) {
         <div class="lens__ring"></div>
       </div>
       <div class="lens__controls">
-        <button class="lens__toggle" type="button" aria-pressed="false">Reveal x-ray</button>
+        <button class="button button--primary lens__toggle" type="button" aria-pressed="false">Show all three beneath</button>
         <p class="lens__hint"></p>
       </div>
     </div>`;
@@ -85,8 +85,8 @@ export function renderLens(selector, data, options = {}) {
   function syncInputMode() {
     lens.classList.toggle('lens--mouse', hoverQuery.matches);
     hint.textContent = hoverQuery.matches
-      ? 'Move your mouse over the notes to x-ray them.'
-      : 'Tap the button to see beneath the headlines.';
+      ? 'Or move the lens across the three headlines.'
+      : '';
   }
 
   stage.addEventListener('pointermove', (event) => {
@@ -100,6 +100,7 @@ export function renderLens(selector, data, options = {}) {
   toggle.addEventListener('click', () => {
     const revealed = lens.classList.toggle('is-revealed');
     toggle.setAttribute('aria-pressed', String(revealed));
+    toggle.textContent = revealed ? 'Show the headlines again' : 'Show all three beneath';
   });
 
   hoverQuery.addEventListener('change', syncInputMode);
