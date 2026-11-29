@@ -153,17 +153,29 @@ function linePath(ctx, line, project, start = 0, end = 1) {
   ctx.stroke();
 }
 
+// Light linework over a bright photograph needs the same dark casing as the scale bar.
+function casedPath(ctx, line, project, width, colour, alpha, start = 0, end = 1) {
+  if (alpha < .01) return;
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = 'rgba(22,19,17,.78)';
+  ctx.lineWidth = width + 2.6;
+  linePath(ctx, line, project, start, end);
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = width;
+  linePath(ctx, line, project, start, end);
+}
+
 function label(ctx, words, x, y, align, opacity, compact) {
   if (opacity < .01) return;
   ctx.globalAlpha = opacity;
   ctx.textAlign = align;
-  ctx.font = '600 ' + (compact ? 11 : 13) + 'px system-ui, sans-serif';
-  ctx.lineWidth = 3.3;
+  ctx.font = '600 ' + (compact ? 12 : 14) + 'px system-ui, sans-serif';
+  ctx.lineWidth = compact ? 4 : 4.6;
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = 'rgba(22,19,17,.85)';
-  ctx.fillStyle = '#f4efe7';
+  ctx.strokeStyle = 'rgba(18,15,13,.94)';
+  ctx.fillStyle = '#fbf6ef';
   words.forEach((s, i) => {
-    const baseline = y + i * (compact ? 13 : 15);
+    const baseline = y + i * (compact ? 14 : 16);
     ctx.strokeText(s, x, baseline);
     ctx.fillText(s, x, baseline);
   });
@@ -208,36 +220,39 @@ function drawSurvey(s, p, reduced) {
   ctx.shadowColor = 'rgba(18,15,13,.78)';
   ctx.shadowBlur = 2.5 * pixel;
 
+  // A soft shade around the survey separates it from the glass and paint behind it.
+  const pin = project([0,0]);
+  const shade = approach * mix(1, .7, rail);
+  if (shade > .01) {
+    const reach = Math.min(w, h) * mix(.55, .8, rail);
+    const field = ctx.createRadialGradient(pin[0], pin[1], 0, pin[0], pin[1], reach);
+    field.addColorStop(0, 'rgba(18,15,13,.56)');
+    field.addColorStop(.4, 'rgba(18,15,13,.38)');
+    field.addColorStop(.75, 'rgba(18,15,13,.12)');
+    field.addColorStop(1, 'rgba(18,15,13,0)');
+    ctx.globalAlpha = shade;
+    ctx.fillStyle = field;
+    ctx.fillRect(pin[0] - reach, pin[1] - reach, reach * 2, reach * 2);
+  }
   for (const area of districts) {
     const selected = s.choice === area.id;
-    ctx.globalAlpha = approach * localAlpha * (selected ? .55 : .31);
-    ctx.lineWidth = selected ? 1.55 : 1.15;
-    ctx.strokeStyle = selected ? '#d7a267' : '#e7dfd6';
-    linePath(ctx, area.ring, project);
+    casedPath(ctx, area.ring, project, selected ? 2 : 1.4, selected ? '#e0ad72' : '#ece5dc',
+      approach * localAlpha * (selected ? .95 : .62));
   }
   // Trace only the real shared boundary. The reader decides where the branch belongs.
   const first = smooth(1.28, 1.98, scene);
-  ctx.globalAlpha = approach * localAlpha;
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#e3c5a7';
-  linePath(ctx, boundary, project, mix(doorwayFraction, 0, first), mix(doorwayFraction, 1, first));
-  const pin = project([0,0]);
-  marker(ctx, pin, 4.3, approach * localAlpha, '#f1d7b6');
+  casedPath(ctx, boundary, project, 2.4, '#ecccab', approach * localAlpha,
+    mix(doorwayFraction, 0, first), mix(doorwayFraction, 1, first));
+  marker(ctx, pin, 5, approach * localAlpha, '#f1d7b6');
   const boundaryNames = smooth(1.76, 1.99, scene) * localAlpha * approach;
-  label(ctx, ['Fort York–', 'Liberty Village'], pin[0] - 18, pin[1] + 0, 'right', boundaryNames, compact);
-  label(ctx, ['Harbourfront–', 'CityPlace'], pin[0] + 18, pin[1] + 14, 'left', boundaryNames, compact);
-  label(ctx, ['Fort York Branch'], pin[0], pin[1] - 15, 'center', approach * localAlpha, compact);
+  label(ctx, ['Fort York–', 'Liberty Village'], pin[0] - 16, pin[1] + 10, 'right', boundaryNames, compact);
+  label(ctx, ['Harbourfront–', 'CityPlace'], pin[0] + 16, pin[1] + 24, 'left', boundaryNames, compact);
+  label(ctx, ['Fort York Branch'], pin[0], pin[1] - 14, 'center', approach * localAlpha, compact);
 
   if (tram.points.length > 1 && rail > .003) {
-    ctx.globalAlpha = approach * rail * .57;
-    ctx.strokeStyle = '#ded6ce';
-    ctx.lineWidth = 1.2;
-    linePath(ctx, tram, project);
+    casedPath(ctx, tram, project, 1.4, '#e6ded5', approach * rail * .7);
     const travelled = smooth(2.62, 3.61, scene);
-    ctx.globalAlpha = approach * rail;
-    ctx.strokeStyle = '#c69a7b';
-    ctx.lineWidth = 2.5;
-    linePath(ctx, tram, project, 0, travelled);
+    casedPath(ctx, tram, project, 2.8, '#dcaa85', approach * rail, 0, travelled);
     const tracking = project(along(tram, travelled));
     marker(ctx, tracking, 3.6, approach * rail, '#f0e1d2');
     label(ctx, ['509 Harbourfront'], tracking[0] - 5, tracking[1] - 13, 'right', approach * rail, compact);
