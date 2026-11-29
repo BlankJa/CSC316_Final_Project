@@ -2,6 +2,7 @@
 // Spending lenses and receipts group signed expense lines from the same workbook.
 const detailFile = new URL('../../data/operating_budget_2025_lines.csv', import.meta.url);
 const all = 'All spending';
+const library = 'Toronto Public Library';
 const programs = {
   'Toronto Transit Commission - Conventional': ['TTC conventional transit', 'TTC transit', 'category', 'item'],
   "Children's Services": ['Children’s Services', 'Child care', 'service_line', 'category'],
@@ -93,7 +94,9 @@ export async function renderTreemap(selector, data, options = {}) {
   const help = explorer.append('p').attr('class', 'budget-help');
   const map = explorer.append('div').attr('class', 'budget-tiles').attr('role', 'group').attr('aria-label', 'Service budgets');
   const tableBox = explorer.append('div').attr('class', 'budget-table');
-  const readout = explorer.append('p').attr('class', 'budget-readout').attr('aria-live', 'polite');
+  const readout = explorer.append('p').attr('class', 'budget-readout').attr('role', 'status').attr('aria-atomic', 'true');
+  const readoutName = readout.append('strong');
+  const readoutDetail = readout.append('span');
   const receipt = explorer.append('details').attr('class', 'budget-receipt');
   const summary = receipt.append('summary');
   summary.on('click', () => {
@@ -114,17 +117,23 @@ export async function renderTreemap(selector, data, options = {}) {
 
   let lens = all;
   let view = 'Map';
-  let selected = services.find(s => s.service === 'Toronto Public Library');
+  let selected = services.find(s => s.service === library);
   let path = [];
   let actual = false;
   const amount = n => actual ? cad.format(n / 100) : per100(n);
   const valueFor = s => lens === all ? s.cents : s.purposes.get(lens) || 0;
 
-  function inspect(service) {
-    readout.text(service
-      ? service.name + ' · ' + label(lens) + ' · CAD ' + cad.format(valueFor(service) / 100)
-        + ' · ' + per100(valueFor(service)) + ' of the original $100.'
-      : 'Choose a service to open its itemized receipt.');
+  function inspect(preview) {
+    const service = preview || (receipt.property('open') ? selected : null);
+    if (!service) {
+      readoutName.text('');
+      readoutDetail.text('Select a service for its itemized receipt.');
+      return;
+    }
+    const cents = valueFor(service);
+    readoutName.text(service.name + '. ');
+    const purpose = lens === all ? ' in gross spending' : ' for ' + label(lens).toLowerCase();
+    readoutDetail.text(cad.format(cents / 100) + purpose + ', or ' + per100(cents) + ' of every $100 across the eight services.');
   }
 
   function selectService(service, playCue = true) {
@@ -213,10 +222,10 @@ export async function renderTreemap(selector, data, options = {}) {
         .style('width',w+'px').style('height',h+'px')
         .style('--figure-size', Math.min(55, w * .21, h * .29) + 'px')
         .style('--tile-padding', Math.min(18, w * .055, h * .065) + 'px')
-        .attr('data-rank', s.rank + 1)
+        .attr('data-rank', s.rank + 1).attr('data-library', s.service === library ? '' : null)
         .classed('top-four',s.rank < 4).classed('has-lens',lens !== all)
         .classed('compact',w < 120 || h < 80).classed('tiny',w < 74 || h < 54)
-        .classed('slim', w < 56).classed('vertical-figure', w < 40 && h >= 58).attr('title', s.name)
+        .classed('slim', w < 56).classed('vertical-figure', w < 40 && h >= 58)
         .attr('aria-pressed',receipt.property('open') && s === selected)
         .attr('aria-label',s.name + ', rank ' + (s.rank + 1) + ', gross CAD ' + cad.format(s.cents/100)
           + (lens === all ? '' : ', ' + label(lens) + ' ' + pct(fraction)) + '. Open receipt.');
@@ -226,7 +235,7 @@ export async function renderTreemap(selector, data, options = {}) {
         .attr('class', 'budget-tile-rank').attr('aria-hidden', 'true').text(d => '№ ' + String(d).padStart(2, '0'));
       const caption = tile.selectAll('.budget-tile-name').data([s]).join('span').attr('class','budget-tile-name');
       let shortName = s.short;
-      if (w < 56 && s.service === 'Toronto Public Library') shortName = 'TPL';
+      if (w < 56 && s.service === library) shortName = 'TPL';
       if (w < 90 && s.service === 'Toronto Employment and Social Services') shortName = 'Jobs & aid';
       if (w < 92 && s.service === 'Parks, Recreation and Forestry') shortName = 'Parks';
       caption.text(w < 174 || h < 70 ? shortName : s.name);
@@ -245,9 +254,10 @@ export async function renderTreemap(selector, data, options = {}) {
     if (lens !== all) headers.push('Of service');
     table.append('thead').append('tr').selectAll('th').data(headers).join('th').attr('scope','col').text(d => d);
     table.append('tbody').selectAll('tr').data(services).join('tr').each(function(s) {
-      const tr = d3.select(this).attr('data-rank', s.rank + 1)
+      const tr = d3.select(this).attr('data-rank', s.rank + 1).attr('data-library', s.service === library ? '' : null)
         .classed('is-selected', receipt.property('open') && s === selected);
-      const button = tr.append('td').append('button').attr('type','button').on('click',() => selectService(s));
+      const button = tr.append('td').append('button').attr('type','button').on('click',() => selectService(s))
+        .on('pointerenter focus', () => inspect(s)).on('pointerleave blur', () => inspect(null));
       button.append('span').attr('class', 'budget-table-rank').attr('aria-hidden', 'true')
         .text(String(s.rank + 1).padStart(2, '0'));
       button.append('span').text(s.name);
@@ -274,6 +284,7 @@ export async function renderTreemap(selector, data, options = {}) {
   viewButtons.on('click', (_, value) => { view = value; drawView(); inspect(null); });
   units.on('click', () => { actual = !actual; renderReceipt(); });
   receipt.on('toggle', () => {
+    inspect(null);
     if (view === 'Map') map.selectAll('button').attr('aria-pressed',d => receipt.property('open') && d.data === selected);
     else tableBox.selectAll('tbody tr').classed('is-selected', d => receipt.property('open') && d === selected);
   });

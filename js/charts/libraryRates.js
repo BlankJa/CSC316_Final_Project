@@ -1,24 +1,28 @@
 // The same three income groups stay in the same positions when the denominator changes.
-import { createTooltip } from '../utils/tooltip.js';
-
 const groupNames = ['Lower', 'Middle', 'Higher'];
 const rate = d3.format('.3f');
 const count = d3.format(',');
 const income = value => 'CAD ' + count(value);
 
 function incomeRange(group) {
-  if (group.income_above == null) return '≤ ' + income(group.income_up_to);
-  if (group.income_up_to == null) return '> ' + income(group.income_above);
-  return '> ' + count(group.income_above) + ' to ' + income(group.income_up_to);
+  if (group.income_above == null) return 'up to ' + income(group.income_up_to);
+  if (group.income_up_to == null) return 'over ' + income(group.income_above);
+  return 'over ' + income(group.income_above) + ' through ' + income(group.income_up_to);
+}
+
+function groupFigures(group) {
+  return count(group.branches) + ' branches for ' + count(group.population) + ' residents ('
+    + rate(group.branches_per_10k) + ' per 10,000). Of ' + group.neighbourhoods + ' neighbourhoods, '
+    + group.neighbourhoods_without_branch + ' have no branch within their boundary. In October 2026, '
+    + count(group.branches_open) + ' branches were open (' + rate(group.branches_open_per_10k) + ' per 10,000).';
+}
+
+function groupHeading(group) {
+  return group.income_group + ' income · ' + incomeRange(group);
 }
 
 function details(group) {
-  return group.income_group + ' income (' + incomeRange(group) + '). '
-    + count(group.branches) + ' branches for ' + count(group.population) + ' residents ('
-    + rate(group.branches_per_10k) + ' per 10,000) across '
-    + group.neighbourhoods + ' neighbourhoods. ' + group.neighbourhoods_without_branch
-    + ' have no branch within their boundary. At the October 2026 snapshot, '
-    + count(group.branches_open) + ' branches were open (' + rate(group.branches_open_per_10k) + ' per 10,000).';
+  return groupHeading(group) + '. ' + groupFigures(group);
 }
 
 export function libraryGroups(data) {
@@ -51,7 +55,7 @@ export function renderLibraryRates(selector, data) {
   const tools = panel.append('div').attr('class', 'library-toolbar');
   const measure = tools.append('div').attr('class', 'library-switch').attr('role', 'group').attr('aria-label', 'Comparison measure');
   const buttons = measure.selectAll('button').data(modes).join('button').attr('type', 'button').text(d => d.label);
-  tools.append('p').attr('class', 'library-help').text('Select a group for its underlying counts.');
+  tools.append('p').attr('class', 'library-help').text('Select a group to keep its figures below.');
   const plot = panel.append('svg').attr('role', 'group').attr('class', 'library-bars');
   const axis = plot.append('g').attr('class', 'library-axis').attr('aria-hidden', 'true');
   const axisLabel = plot.append('text').attr('class', 'library-axis-label').attr('aria-hidden', 'true');
@@ -64,58 +68,42 @@ export function renderLibraryRates(selector, data) {
   const populations = bars.append('text').attr('class', 'library-bar-pop')
     .text(d => count(d.population) + ' residents');
   const values = bars.append('text').attr('class', 'library-bar-value').attr('aria-hidden', 'true');
-  const readout = panel.append('p').attr('class', 'library-readout').attr('aria-live', 'polite');
+  // One caption stays anchored below the plot for pointer, touch and keyboard input.
+  const readout = panel.append('div').attr('class', 'library-readout').attr('role', 'status').attr('aria-atomic', 'true');
+  const readoutHeading = readout.append('strong');
+  const readoutDetail = readout.append('span');
 
   let mode = modes[0];
   let pinned = null;
-  let hover = null;
   let previousWidth = 0;
-  const dialog = host.node().closest('dialog');
-  const tooltip = createTooltip(dialog ?? document.body);
-  const tip = d => d.income_group + ' income · ' + incomeRange(d) + '\n' + count(d.branches) + ' branches / '
-    + count(d.population) + ' residents\n' + rate(d.branches_per_10k) + ' per 10,000 · ' + count(d.branches_open) + ' open';
 
   function showDetails(group) {
     bars.classed('is-active', d => d === group).classed('is-pinned', d => d === pinned)
       .attr('aria-pressed', d => String(d === pinned));
-    readout.text(group ? details(group) : mode.summary);
-  }
-  function pinTip(group) {
-    const bar = bars.filter(d => d === group);
-    const mark = bar.select('.library-bar-fill').node().getBoundingClientRect();
-    if (!mark.width || mark.bottom < 0 || mark.top > window.innerHeight) { tooltip.hide(); return; }
-    const label = bar.select('.library-bar-value').node().getBoundingClientRect();
-    tooltip.show({ clientX: label.left, clientY: mark.bottom - 6 }, tip(group));
+    readoutHeading.text(group ? groupHeading(group) : '');
+    readoutDetail.text(group ? groupFigures(group) : mode.summary);
   }
   function togglePin(group) {
     pinned = pinned === group ? null : group;
     showDetails(pinned);
-    if (pinned) pinTip(pinned); else tooltip.hide();
-  }
-  function restore() {
-    hover = null;
-    showDetails(pinned);
-    if (pinned) pinTip(pinned); else tooltip.hide();
   }
 
   bars.on('pointerenter', (event, group) => {
-    if (event.pointerType === 'touch') return;
-    hover = group; showDetails(group); tooltip.show(event, tip(group));
-  }).on('pointermove', (event, group) => {
-    if (hover === group && pinned !== group) tooltip.move(event);
-  }).on('pointerleave', restore)
+    if (event.pointerType !== 'touch') showDetails(group);
+  }).on('pointerleave', () => showDetails(pinned))
     .on('focus', function (_, group) {
-      if (this.matches(':focus-visible')) { showDetails(group); pinTip(group); }
-    }).on('blur', restore)
+      if (this.matches(':focus-visible')) showDetails(group);
+    }).on('blur', () => showDetails(pinned))
     .on('click', (_, group) => togglePin(group))
     .on('keydown', (event, group) => {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); togglePin(group); }
-      else if (event.key === 'Escape') { pinned = null; hover = null; showDetails(null); tooltip.hide(); }
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        togglePin(group);
+      } else if (event.key === 'Escape' && pinned) {
+        pinned = null;
+        showDetails(null);
+      }
     });
-  const scroll = () => { if (pinned && !hover) pinTip(pinned); };
-  window.addEventListener('scroll', scroll, { passive: true });
-  dialog?.addEventListener('scroll', scroll, { passive: true, capture: true });
-  dialog?.addEventListener('close', () => { hover = null; tooltip.hide(); });
 
   function draw(animate) {
     const width = Math.round(plot.node().getBoundingClientRect().width);
@@ -124,12 +112,12 @@ export function renderLibraryRates(selector, data) {
     const narrow = width < 500;
     const left = narrow ? 3 : Math.min(165, Math.round(width * .255));
     const right = width - (narrow ? 52 : 62);
-    const rowHeight = narrow ? 84 : 74;
+    const rowHeight = narrow ? 70 : 63;
     const top = 12;
     const baseline = top + rowHeight * groups.length;
     const height = baseline + 47;
-    const markHeight = narrow ? 22 : 35;
-    const barTop = narrow ? 32 : 10;
+    const markHeight = narrow ? 14 : 18;
+    const barTop = narrow ? 32 : 16;
     const x = d3.scaleLinear().domain([0, d3.max(groups, d => d[mode.field])]).nice(4).range([left, right]);
     plot.attr('viewBox', [0, 0, width, height]).style('height', height + 'px').attr('aria-label', mode.summary);
     axis.attr('transform', 'translate(0,' + baseline + ')').call(d3.axisBottom(x)
@@ -140,8 +128,8 @@ export function renderLibraryRates(selector, data) {
     bars.attr('transform', (_, i) => 'translate(0,' + (top + i * rowHeight) + ')')
       .attr('aria-label', details);
     hitTargets.attr('width', width).attr('height', rowHeight - 5);
-    names.attr('x', narrow ? left : 0).attr('y', narrow ? 16 : barTop + 12);
-    populations.attr('x', narrow ? width - 2 : 0).attr('y', narrow ? 16 : barTop + 32)
+    names.attr('x', narrow ? left : 0).attr('y', narrow ? 16 : barTop + 3);
+    populations.attr('x', narrow ? width - 2 : 0).attr('y', narrow ? 16 : barTop + 22)
       .attr('text-anchor', narrow ? 'end' : 'start');
     marks.interrupt().attr('x', left).attr('height', markHeight).attr('y', barTop);
     values.interrupt().attr('y', barTop + markHeight / 2).attr('dy', '.34em').text(d => mode.format(d[mode.field]));
@@ -149,7 +137,6 @@ export function renderLibraryRates(selector, data) {
     const update = selection => duration ? selection.transition().duration(duration).ease(d3.easeCubicInOut) : selection;
     update(marks).attr('width', d => x(d[mode.field]) - left);
     update(values).attr('x', d => x(d[mode.field]) + 7);
-    if (pinned && !hover) pinTip(pinned);
   }
 
   function setMode(next, animate) {
@@ -181,7 +168,6 @@ export function renderLibraryRates(selector, data) {
       if (!row) return;
       pinned = row; showDetails(row);
       bars.filter(item => item === row).node().focus({ preventScroll: true });
-      pinTip(row);
     },
   };
 }
