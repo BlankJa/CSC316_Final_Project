@@ -1,0 +1,99 @@
+/* Live photography owns the full screen. Geographic marks occupy only the
+   uncaptioned side of the waterfront and transit sequences. */
+#world {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--film-charcoal);
+}
+#city-route {
+  position: absolute;
+  z-index: 2;
+  top: 15%;
+  right: max(2vw, 12px);
+  width: min(46vw, 820px);
+  height: min(68%, 610px);
+  pointer-events: none;
+  visibility: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 69% 69% at 50% 50%, black 52%, transparent 89%);
+  mask-image: radial-gradient(ellipse 69% 69% at 50% 50%, black 52%, transparent 89%);
+}
+
+/* The only physical document on the film is the two-sided council reading.
+   Its position stays fixed while the reader compares gross and net. */
+#world .stage-prop[data-prop="receipt"] {
+  position: absolute;
+  inset: auto;
+  z-index: 3;
+  top: 50%;
+  left: 77%;
+  width: min(29vw, 35vh, 320px);
+  height: auto;
+  margin: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) translate(var(--slip-x,0px),var(--slip-y,0px))
+             rotate(var(--slip-angle,3deg)) scale(var(--slip-scale,1));
+  filter: drop-shadow(0 .6rem .8rem rgb(18 15 13 / .35));
+}
+#world .receipt-turn {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  transform: perspective(950px) rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform .72s cubic-bezier(.33,.02,.2,1);
+}
+#world[data-receipt-side="net"] .receipt-turn { transform: perspective(950px) rotateY(-180deg); }
+#world .receipt-turn > picture { display: contents; }
+#world .receipt-turn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(.5px);
+}
+#world .receipt-reverse {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 13% 13% 18%;
+  color: var(--film-ink);
+  background: linear-gradient(106deg,#ded6c9,#f5eee3 37%,#ddd2c1 95%);
+  -webkit-mask: url("../assets/photos/library-slip.webp") center / 100% 100% no-repeat;
+  mask: url("../assets/photos/library-slip.webp") center / 100% 100% no-repeat;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(.5px);
+  font-family: ui-monospace, "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  line-height: 1.2;
+}
+#world .receipt-reverse small { font-size: clamp(7px,3.9cqw,18px); text-transform: uppercase; letter-spacing: .03em; }
+#world .receipt-reverse strong { font-family: Georgia, serif; font-size: clamp(14px,10.9cqw,44px); line-height: .98; font-weight: 500; }
+#world .receipt-reverse span { width: 100%; padding-top: 8%; border-top: 1px dashed #7d6f61; font-size: clamp(9px,5.6cqw,20px); }
+#world .receipt-reverse b { display: block; font-weight: 500; font-size: 1.78em; }
+#world[data-still="true"] .receipt-turn { transition: none; }
+@media (max-width: 900px) and (min-aspect-ratio: 1.05) {
+  #city-route { top: 13%; right: 1vw; height: 70%; width: 42vw; }
+}
+@media (max-width: 700px) and (max-aspect-ratio: 1.05) {
+  #city-route { top: max(8.2%, 3.8rem); right: 0; width: 100%; height: min(42%, 420px); }
+  #world .stage-prop[data-prop="receipt"] { top: 29%; left: 69%; width: min(36vw, 24vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #world .receipt-turn { transition: none; }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  /* In this layout the prediction controls use the right side of the screen. */
+  .screen[data-scene="coverage"] #city-route { opacity: 0; }
+}

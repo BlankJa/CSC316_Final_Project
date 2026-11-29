@@ -1,0 +1,43 @@
+/* The photographed prop and the native action are two ways to turn the same paper.
+   Hit-testing is restricted to the settled prop. The static button owns keyboard focus. */
+#world .stage-prop[data-prop="receipt"][data-graspable] {
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#world .stage-prop[data-receipt-gesture] :is(img, .receipt-turn, .receipt-reverse) {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+#world .stage-prop[data-prop="receipt"][data-receipt-gesture] .receipt-turn {
+  transform: perspective(950px) rotateY(var(--receipt-rest, 0deg));
+  transition: transform .63s cubic-bezier(.21,.76,.23,1);
+}
+#world .stage-prop[data-prop="receipt"][data-pulling] { cursor: grabbing; }
+#world .stage-prop[data-prop="receipt"][data-pulling] .receipt-turn {
+  transition: none;
+  transform: perspective(950px) rotateY(var(--receipt-pull, 0deg));
+}
+#world .stage-prop[data-receipt-gesture] .receipt-turn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(103deg,transparent 18%,#f9f1e7 49%,transparent 78%);
+  -webkit-mask: url("../assets/photos/library-slip.webp") center / 100% 100% no-repeat;
+  mask: url("../assets/photos/library-slip.webp") center / 100% 100% no-repeat;
+  opacity: var(--receipt-sheen, 0);
+  transform: translateZ(.8px);
+  backface-visibility: hidden;
+}
+#world[data-still="true"] .stage-prop[data-prop="receipt"][data-receipt-gesture] .receipt-turn {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #world .stage-prop[data-prop="receipt"][data-receipt-gesture] .receipt-turn {
+    transition: none;
+  }
+}

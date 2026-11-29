@@ -1,0 +1,130 @@
+#harbour-field {
+  translate: var(--optic-pan, 0px) 0;
+}
+#opening-optic {
+  --diameter: clamp(7.6rem, 11.8vw, 11.25rem);
+  --rim: #bb9c6f;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: var(--diameter);
+  height: var(--diameter);
+  margin: 0;
+  border-radius: 50%;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  contain: size layout;
+}
+#opening-optic[data-visible] {
+  visibility: visible;
+  opacity: var(--optic-opacity, 1);
+}
+#opening-optic canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: #101b23;
+  box-shadow: 0 0 0 1px #211b16, 0 0 0 2px var(--rim), 0 0 0 3px #594632,
+              0 0 0 4px #231f1b, 1px 5px 11px #0008;
+}
+#opening-optic::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 85%;
+  top: 84%;
+  width: 27%;
+  height: 4%;
+  border: 1px solid #493a2b;
+  border-radius: 1px 4px 4px 1px;
+  background: linear-gradient(#d5b487 0%,#b39366 22%,#6d563c 55%,#3a3026 100%);
+  box-shadow: 0 2px 4px #0008;
+  transform: rotate(47deg);
+  transform-origin: 0 50%;
+}
+#opening-optic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #f5d99f4d, inset 0 0 0 3px #2e211a40,
+              inset 1px 2px 7px #ede4d32b;
+  background: radial-gradient(ellipse at 35% -8%, #f6e8cd19, transparent 40%);
+}
+.opening-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .34rem 1.1rem;
+  margin-top: .95rem;
+}
+.opening-actions .scene-action { margin: 0; }
+.optic-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .59em;
+  min-height: 44px;
+  padding: 0 .15em 0 0;
+  color: var(--film-paper, #f1e6d6);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 560;
+  cursor: pointer;
+}
+.optic-action::before {
+  content: "";
+  width: 1.4em;
+  height: 1.4em;
+  background: radial-gradient(circle at 41% 40%, transparent 31%, currentColor 34% 39%, transparent 42%),
+              linear-gradient(46deg, transparent 42%, currentColor 45% 55%, transparent 58%) 76% 76% / 38% 38% no-repeat;
+  color: #ddc39c;
+}
+.optic-action:focus-visible { outline: 1px solid #edcda3; outline-offset: 4px; }
+.optic-action:hover { color: #ffdbab; }
+#optic-discovery {
+  max-width: 37ch;
+  min-height: 2.8em;
+  margin: .35rem 0 0;
+  color: #efd6b3;
+  text-shadow: 0 1px 3px #111823, 0 0 6px #111823a6;
+  font-size: clamp(.76rem, .93vw, .9rem);
+  line-height: 1.4;
+}
+@media (max-width: 730px) and (orientation:portrait) {
+  #opening-optic { --diameter: clamp(5.6rem, 24vw, 7.1rem); }
+  /* The sky gives the headline room. The three interiors and the ferry
+     remain visible farther down the artwork, including while the caption is open. */
+  .beat.opening[data-beat=water] {
+    justify-content: flex-start;
+    padding-top: calc(var(--mast-height, 3.8rem) + clamp(.6rem, 2.8svh, 2rem));
+    padding-bottom: var(--transport-height, 3.5rem);
+  }
+  .beat.opening .voice h1 { font-size: clamp(2.55rem, min(13vw, 7.2svh), 4.5rem); }
+  .beat.opening .line { margin-top: .65rem; max-width: 35ch; }
+  .beat.opening[data-beat=water]::before {
+    background: linear-gradient(180deg, #0c101887 0%, #0d152278 21%, #10172325 41%, transparent 61%);
+  }
+  .opening-actions { gap: .1rem .9rem; margin-top: .55rem; }
+  .optic-action { font-size: .79rem; }
+  #optic-discovery { max-width: 39ch; }
+}
+@media (max-width: 730px) and (max-height:690px) and (orientation:portrait) {
+  .beat.opening[data-beat=water] { padding-top: calc(var(--mast-height, 3.8rem) + .2rem); }
+  .beat.opening .locator { margin-bottom: .35rem; }
+  .beat.opening .line { margin-top: .35rem; font-size: .88rem; }
+  .beat.opening .opening-actions { margin-top: .15rem; }
+}
+@media (orientation:landscape) and (max-height:520px) {
+  #opening-optic { --diameter: clamp(4rem, 18svh, 5.6rem); }
+  .opening-actions { margin-top: .3rem; }
+}
+@media (forced-colors:active) {
+  #opening-optic canvas { outline: 2px solid CanvasText; }
+  .optic-action:focus-visible { outline-color: Highlight; }
+}

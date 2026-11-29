@@ -1,12 +1,12 @@
 # Data files
 
-Cleaned files used by the site go in this folder. Large raw downloads go in `data/raw/`, which git ignores.
+Cleaned files used by the site are in this folder. The local project package includes the three verified source snapshots under `data/raw/`.
 
-Connect a new file by setting `dataPath` for its chart in the `CHARTS` list in `js/main.js`. `.csv` files load through `d3.csv` with `d3.autoType`; everything else loads as JSON.
+The photographic edition connects its two active charts in `js/labs.js`. The address lookup reads `neighbourhood_branch_counts.csv` through `js/local-story.js`.
 
 | File | Status | Used by | Owner |
 |---|---|---|---|
-| `hook_summary.json` | Present | `js/charts/hook.js` | Connie |
+| `hook_summary.json` | Present | Original coverage snapshot | Connie |
 | `operating_budget_2025.csv` | Present | `js/charts/treemap.js` | Jacob |
 | `operating_budget_2025_lines.csv` | Present | Treemap lenses and itemised receipts | Jacob |
 | `library_rates.csv` | Present | `js/charts/libraryRates.js` | Ken |
@@ -21,7 +21,7 @@ Connect a new file by setting `dataPath` for its chart in the `CHARTS` list in `
 | `without_branch` | Neighbourhoods with no physical branch inside their boundaries (count) | 69 |
 | `branches` | Physical Toronto Public Library branches (count) | 100 |
 
-The hook does not use per-neighbourhood data. Dot order is arbitrary and identifies no specific place.
+The boundary scene uses these citywide counts. Individual neighbourhood results in the lookup come from the 158-row table.
 
 ## operating_budget_2025.csv
 
@@ -88,8 +88,6 @@ All from [City of Toronto Open Data](https://open.toronto.ca/).
 | Operating budget | 2025 approved | [Budget - Operating Budget Program Summary by Expenditure Category](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/) |
 | Library branch inventory | Downloaded October 2026 | [Library Branch General Information](https://open.toronto.ca/dataset/library-branch-general-information/) |
 | Neighbourhood Profiles | 2021 Census population, 2020 household income | [Neighbourhood Profiles](https://open.toronto.ca/dataset/neighbourhood-profiles/) |
-
-TODO (team): these three pages exist in the Open Data catalogue, matched by name. Confirm each is the dataset you actually downloaded. The catalogue also lists "Toronto Public Library Branch Locations", so check the library link in particular.
 
 ## Limitations
 

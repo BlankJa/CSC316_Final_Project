@@ -1,46 +1,40 @@
-/* City X-ray shared design tokens.
-   Use these in every chart: .style('fill', 'var(--lake)') in D3, var(--lake) in CSS.
-
-   Contrast rules (WCAG AA):
-   - --ink is safe as text on every light colour here.
-   - --muted is for text on --paper or --surface only.
-   - --lake and --brick are safe as text on --paper and --surface. On --sand or --sky
-     --brick passes for large text only (24px or more).
-   - --park and --sun are never text. Use them for marks next to a text label.
-   - Tints are fills: put --ink on them and give them an --ink outline.
-   - Never use colour as the only signal: add a label, pattern or position. */
-
+/* Documentary interface and data marks share the same warm paper and ink.
+   Keep copper for the interface and amber for comparisons in the data. */
 :root {
-  /* Paper and ink */
-  --paper: #FAF6EF;
-  --surface: #FFFDF9;
-  --ink: #2A2420;
-  --muted: #6B5F55;
+  --film-charcoal: #181614;
+  --film-ink: #282520;
+  --film-paper: #f4efe7;
+  --film-muted: #d3c9bf;
+  --film-copper: #b78366;
+  --film-control: #e5d1c2;
+  --film-focus: #f0cfb7;
+  --film-data: #d7a267;
+  --accent-film: var(--film-control);
 
-  /* Toronto palette */
-  --brick: #B5543C;
-  --lake: #2F6B8A;
-  --park: #5E8C61;
-  --sand: #E9D8BE;
-  --sky: #F3C9A0;
-  --sun: #E8A33D;
+  --paper: var(--film-paper);
+  --surface: #fbf8f3;
+  --ink: var(--film-ink);
+  --muted: #655c56;
 
-  /* Chart fills */
-  --tint-lake: #BBD3DF;
-  --tint-park: #C5D9BF;
-  --tint-brick: #E9BFB1;
+  /* Print and chart aliases shared by existing visualizations. */
+  --brick: #774d3c;
+  --lake: #49575c;
+  --park: #817c73;
+  --sand: #ddd6ca;
+  --sky: #e6dbce;
+  --sun: var(--film-data);
+  --tint-lake: #c7cbca;
+  --tint-park: #d6d1c6;
+  --tint-brick: #dabdaf;
+  --cream: var(--film-paper);
+  --panel-xray: var(--film-ink);
 
-  /* Text and panels on the warm dark surface */
-  --cream: #F6EEDF;
-  --panel-xray: #43352C;
-
-  /* Hero illustration */
-  --city-back: #DDA98A;
-  --city-mid: #B97F66;
-  --city-landmark: #7D4C3C;
-  --city-front: #5A3A2E;
-  --city-window: #F8E3B0;
-  --lake-reflection: #1F4F69;
+  --city-back: #d7c9ba;
+  --city-mid: #ac9887;
+  --city-landmark: #756351;
+  --city-front: #55483f;
+  --city-window: #ebdbcb;
+  --lake-reflection: #525d5f;
 
   /* Skeleton shapes for charts still in development */
   --skeleton: var(--sand);

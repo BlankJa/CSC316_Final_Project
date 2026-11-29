@@ -1,0 +1,137 @@
+[
+  {
+    "files": [
+      "hero-night.webp",
+      "hero-night-mobile.webp"
+    ],
+    "title": "Waterfront at Night",
+    "subject": "The illuminated CN Tower and the Toronto waterfront",
+    "date": "2010-06-10",
+    "photographer": "Andrew Rivett",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_Skyline_at_night_-b.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "changes": "Resized and converted to WebP. The mobile version is cropped to portrait. Framing adapts to the viewport."
+  },
+  {
+    "files": [
+      "streetcar.webp",
+      "streetcar-foreground.webp"
+    ],
+    "title": "Drunken Low-Light Toronto Streetcar #1",
+    "subject": "A Flexity Outlook streetcar at King Street West and Spadina Avenue",
+    "date": "2021-09-29",
+    "photographer": "Richard Eriksson",
+    "source": "https://commons.wikimedia.org/wiki/File:Flexity_Outlook_streetcar,_at_night,_at_Spadina_and_King,_in_Toronto_(51552049360).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "changes": "Resized and converted to WebP. The separate streetcar foreground uses a hand-traced transparency mask around the photographed vehicle. Framing adapts to the viewport."
+  },
+  {
+    "files": [
+      "fort-york.webp"
+    ],
+    "title": "Fort York – Toronto Public Library",
+    "subject": "Fort York Branch at 190 Fort York Boulevard",
+    "date": "2017-10-17",
+    "photographer": "Raysonho @ Open Grid Scheduler / Grid Engine",
+    "source": "https://commons.wikimedia.org/wiki/File:FortYorkTorontoPublicLibrary.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and converted to WebP. Framing adapts to the viewport."
+  },
+  {
+    "files": [
+      "library-interior.webp",
+      "library-gallery-foreground.webp"
+    ],
+    "title": "Toronto Reference Library interior",
+    "subject": "Four floors of the Toronto Reference Library atrium",
+    "date": "2023-11-10",
+    "photographer": "LingLass",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_Reference_Library_interior.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and converted to WebP. Framing adapts to the viewport. The gallery foreground is a registered transparency mask traced along the balcony of the same photograph."
+  },
+  {
+    "files": [
+      "fort-york-sign.webp"
+    ],
+    "title": "Fort York Boulevard street sign",
+    "subject": "A Fort York Boulevard street sign",
+    "date": "2025-08-23",
+    "photographer": "Dillan Payne",
+    "source": "https://commons.wikimedia.org/wiki/File:Fort_York_Blvd_Street_Sign,_August_23_2025.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Resized and converted to WebP. Framing adapts to the viewport. The adapted photograph is distributed under CC BY-SA 4.0."
+  },
+  {
+    "files": [
+      "fort-york-crossing.webp"
+    ],
+    "title": "Bathurst St at Fort York Blvd",
+    "subject": "Street-level view at Bathurst Street and Fort York Boulevard",
+    "date": "2023-01-15",
+    "photographer": "TooMuchFrixion (Tony Bao)",
+    "source": "https://commons.wikimedia.org/wiki/File:Bathurst_St_at_Fort_York_Blvd.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Resized and converted to WebP. Framing adapts to the viewport. The adapted photograph is distributed under CC BY-SA 4.0."
+  },
+  {
+    "files": [
+      "library-stacks.webp",
+      "library-shelf-foreground.webp",
+      "library-aisle-portal.webp"
+    ],
+    "title": "Book stacks at Toronto Reference Library",
+    "subject": "Stacks at Toronto Reference Library",
+    "date": "2011-10-13",
+    "photographer": "Jose San Juan / City of Toronto",
+    "source": "https://commons.wikimedia.org/wiki/File:Book_stacks_at_Toronto_Reference_Library_(10056355054).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "changes": "Resized and converted to WebP. The separate foreground layer uses a hand-traced transparency mask around the nearest shelf and its photographed books. Framing adapts to the viewport. A second mask traces the far end of the aisle while preserving the original ceiling, carpet and both banks of shelves."
+  },
+  {
+    "files": [
+      "city-hall.webp"
+    ],
+    "title": "Toronto: Nathan Phillips Square and Toronto City Hall",
+    "subject": "Nathan Phillips Square and Toronto City Hall",
+    "date": "2016-10-25",
+    "photographer": "City of Toronto",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_Nathan_Phillips_Square_and_Toronto_City_Hall_(29944923803).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "changes": "Resized and converted to WebP. Framing adapts to the viewport."
+  },
+  {
+    "files": [
+      "council-chamber.webp"
+    ],
+    "title": "Toronto City Hall Council Chamber",
+    "subject": "The public council chamber in Toronto City Hall",
+    "date": "2022",
+    "photographer": "Canmenwalker",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_City_Hall_Council_Chamber.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Resized and converted to WebP. Framing adapts to the viewport."
+  },
+  {
+    "files": [
+      "fort-york-dusk.webp"
+    ],
+    "title": "Fort York Toronto Library",
+    "subject": "A view from the street through the illuminated glass facade of Fort York Branch",
+    "date": "2015-05-14",
+    "photographer": "Raysonho @ Open Grid Scheduler / Grid Engine",
+    "source": "https://commons.wikimedia.org/wiki/File:FortYorkTorontoLibrary.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "changes": "Resized and converted to WebP. Framing adapts to the viewport."
+  }
+]

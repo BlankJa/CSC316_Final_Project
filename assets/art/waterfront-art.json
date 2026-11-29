@@ -1,0 +1,35 @@
+{
+  "title": "Toronto harbour, two exposures",
+  "credit": "Original architectural illustration and cutaway for City X-ray, 2026.",
+  "medium": "Deterministic vector drawing with hand-placed landmark geometry, illuminated facades, engraved currency, reading rooms and a streetcar interior. Both exposures use the same building geometry and camera.",
+  "artwork": {
+    "exterior": "waterfront-night.webp",
+    "cutaway": "waterfront-xray.webp",
+    "width": 3840,
+    "height": 2160,
+    "viewBox": [0, 0, 1920, 1080],
+    "generator": "build_waterfront.py",
+    "interior_source": "cutaway_rooms.py",
+    "rebuild": "python3 -B assets/art/build_waterfront.py /tmp/city-xray-waterfront",
+    "registration": "Identical normalized coordinates. No translation or affine correction. Difference is confined to the architectural strip at source pixel rows 905 through 1495, measured on the uncompressed renders.",
+    "origin": "The shipped compositions were drawn from scratch. The project’s waterfront film and the experimental image-generated treatment of its still supplied no pixels or graphics to either final exposure."
+  },
+  "normalized_coordinates": {
+    "origin": "top left",
+    "CN Tower tip": [0.6552, 0.1266],
+    "CN Tower observation deck": [0.6552, 0.325],
+    "coin stacks": [0.758, 0.573],
+    "bundled currency": [0.799, 0.644],
+    "books and reading desk": [0.853, 0.621],
+    "streetcar": [0.758, 0.673],
+    "shoreline, left and right": [[0, 0.708], [1, 0.698]],
+    "recommended phone crop centre x": 0.718,
+    "390x844 fitted crop": "At full height, x spans approximately 0.588 to 0.848. CSS object-position-x of 79.5% centres the crop on 0.718."
+  },
+  "interpretation": "City buildings and services have been composed into a single harbour view. The cutaways are editorial metaphors. They represent neither cash physically stored in those buildings nor the funding of a particular address.",
+  "architectural_references": [
+    {"work": "City of Toronto, Waterfront East LRT Environmental Project Report, Royal Bank Plaza heritage assessment", "url": "https://www.toronto.ca/ext/digital_comm/pdfs/engineering-construction-services/2024-06-07-WELRT-EPR.pdf"},
+    {"work": "City of Toronto, Toronto-Dominion Centre signage evaluation", "url": "https://www.toronto.ca/legdocs/mmis/2012/sb/comm/communicationfile-31824.pdf"},
+    {"work": "B+H Architects, The Second Life of Tall Buildings, First Canadian Place recladding", "url": "https://www.bharchitects.com/wp-content/uploads/2017/08/The-Second-Life-of-Tall-Bldgs-ENGLISH.pdf"}
+  ]
+}

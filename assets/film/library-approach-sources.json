@@ -1,0 +1,93 @@
+[
+  {
+    "files": [
+      "library-threshold.mp4"
+    ],
+    "title": "Toronto Reference Library April 2023",
+    "photographer": "MyCatIsAChonk",
+    "date": "2023-04-04",
+    "location": "Toronto Reference Library, Yonge Street at Asquith Avenue, Toronto",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_Reference_Library_April_2023.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/11/Toronto_Reference_Library_April_2023.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "The optical approach follows the 4,032 × 3,024 street photograph from the glazed corner pavilion to the doorway beneath the visible 789 Yonge Street address. It is an adaptation licensed under CC BY-SA 4.0.",
+    "sourceFile": "threshold.jpg",
+    "buildInput": "https://upload.wikimedia.org/wikipedia/commons/1/11/Toronto_Reference_Library_April_2023.jpg",
+    "sha256": "b42a76509656873c23ca4dc207f6e0c3b45529d9477a379624650d3137a5bdc6"
+  },
+  {
+    "files": [
+      "library-gallery-approach.mp4"
+    ],
+    "title": "Toronto public library atrium",
+    "photographer": "Rubenquidam",
+    "date": "2013-12-04",
+    "location": "Toronto Reference Library, upper gallery overlooking the atrium, Toronto",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_public_library_atrium.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/5/56/Toronto_public_library_atrium.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "The photographic camera move uses the 7,198 × 10,415 original panorama and follows the curve of the gallery towards the book stacks. The colour-balanced, reframed adaptation is licensed under CC BY-SA 4.0.",
+    "sourceFile": "atrium.jpg",
+    "buildInput": "https://upload.wikimedia.org/wikipedia/commons/5/56/Toronto_public_library_atrium.jpg",
+    "sha256": "7731457b66c1973be223a4c7ad45c8d9910030c58b319bab268130d20320bc94"
+  },
+  {
+    "files": [
+      "library-aisle-approach.mp4"
+    ],
+    "title": "Book stacks at Toronto Reference Library",
+    "photographer": "Jose San Juan / City of Toronto",
+    "date": "2011-10-13",
+    "location": "Toronto Reference Library book stacks, Toronto",
+    "source": "https://commons.wikimedia.org/wiki/File:Book_stacks_at_Toronto_Reference_Library_(10056355054).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "changes": "A virtual eye advances and turns towards the right shelf in this real aisle photograph. Image trajectories are derived from its photographed vanishing point, the floor, ceiling, two shelf walls and rear wall. The movement is reconstructed.",
+    "sourceFile": "aisle.jpg",
+    "buildInput": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Book_stacks_at_Toronto_Reference_Library_%2810056355054%29.jpg/3840px-Book_stacks_at_Toronto_Reference_Library_%2810056355054%29.jpg",
+    "sha256": "84c31350558f5b0ff455560d09292613128b5aff9e1d1ed1b3891646460f46eb"
+  },
+  {
+    "files": [
+      "library-reach-select.mp4"
+    ],
+    "title": "Choosing a Book from the Bookshelves",
+    "photographer": "cottonbro studio",
+    "date": "2020-12-29",
+    "source": "https://www.pexels.com/video/choosing-a-book-from-the-bookshelves-6334044/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "changes": "The original filmed gesture was cropped to 16:9 and trimmed from 0.16 through 9.92 seconds. It is an illustrative close-up photographed separately from the Toronto locations.",
+    "sourceFile": "select.mp4",
+    "buildInput": "https://videos.pexels.com/video-files/6334044/6334044-uhd_4096_2160_25fps.mp4",
+    "sha256": "d21cfe135c0da9c5669cf3573eab820d52840aa34aab937e16e8ac068621f440"
+  },
+  {
+    "files": [
+      "city-hall-receipt-pan.mp4"
+    ],
+    "title": "Toronto City Hall at lobby panoramic 360 degrees",
+    "photographer": "Nicholas Moreau",
+    "date": "2009-05-24",
+    "location": "Lobby of Toronto City Hall, Toronto, Ontario, Canada",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_City_Hall_at_lobby_panoramic_360_degrees.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/49/Toronto_City_Hall_at_lobby_panoramic_360_degrees.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "originalPixels": [
+      17642,
+      1654
+    ],
+    "pixels": [
+      8192,
+      768
+    ],
+    "projection": "Horizontal 360-degree panorama of a single location stitched in Microsoft ICE. Limited vertical coverage.",
+    "changes": "A restrained 6.84-degree camera pan and slow optical push hold the frame in the same City Hall lobby while gross and net operating spending are compared. The adapted photographic shot is licensed under CC BY-SA 3.0.",
+    "sourceFile": "cityhall.jpg",
+    "buildInput": "https://upload.wikimedia.org/wikipedia/commons/4/49/Toronto_City_Hall_at_lobby_panoramic_360_degrees.jpg",
+    "sha256": "f75f6d2324622f2fadcfc31cc13357f24b06ae40f5b0a0cc194424927cbc6c6b"
+  }
+]

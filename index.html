@@ -2,312 +2,163 @@
 <html lang="en-CA">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>City X-ray: Look beneath the headline</title>
-  <meta name="description" content="A data story about how Toronto's public resources are distributed, and why headline totals can mislead.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='17' cy='17' r='12' fill='none' stroke='%23B5543C' stroke-width='4'/%3E%3Cpath d='M26 26L36 36' stroke='%23B5543C' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
-
-  <!-- Marks JS as available so reveal animations never hide content when scripts cannot run. -->
-  <script>
-    if (location.protocol !== 'file:') document.documentElement.classList.add('js');
-  </script>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/budget-charts.css">
-  <link rel="stylesheet" href="css/library-chart.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#181614">
+  <title>City X-ray — One door in Toronto</title>
+  <meta name="description" content="Follow one Toronto library door through the streets, the city budget and the neighbourhoods that share its branches.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='6' fill='%230e1617'/%3E%3Cg stroke='%23e5d1c2' fill='none' stroke-width='2'%3E%3Cpath d='m6 6 28 28M34 6 6 34'/%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/variables.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/local-story.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/budget-charts.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/library-chart.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/style.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/motion.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/receipt-gesture.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/scene-charts.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/film.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/prediction.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/closing-reveal.css?v=waterfront-2">
+  <link rel="stylesheet" href="css/opening-optic.css?v=waterfront-2">
+  <script defer src="assets/vendor/d3.v7.min.js"></script>
+  <script type="module" src="js/main.js?v=waterfront-2"></script>
 </head>
 <body>
-  <a class="skip-link" href="#hook">Skip to the story</a>
-
-  <div id="file-warning" class="file-warning" hidden>
-    This page needs a local server to load its charts. In this folder run
-    <code>python3 -m http.server 8000</code>, then open
-    <code>http://localhost:8000</code>.
+<a class="skip-link" href="#s-ledger">Skip to the budget</a>
+<header class="mast">
+  <a class="wordmark" href="#s-water" aria-label="City X-ray, return to the waterfront"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 3l34 34M37 3L3 37"/><circle cx="20" cy="20" r="8"/><path d="M20 0v5m0 30v5M0 20h5m30 0h5"/></svg><span>City X-ray</span></a>
+  <div class="mast-actions">
+    <button class="mast-button" type="button" id="sound-toggle" aria-pressed="false"><span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-sound-label>Sound off</span></button>
+    <button class="mast-button" type="button" data-open="scene-index" aria-controls="scene-index" aria-expanded="false"><span class="lines" aria-hidden="true"></span>Scenes</button>
   </div>
-
-  <!-- Sticky story progress -->
-  <nav class="progress" aria-label="Story progress">
-    <div class="progress__inner">
-      <ol class="progress__list">
-        <li><a href="#hook" data-target="hook"><span class="progress__num" aria-hidden="true">1</span><span class="progress__label">Hook</span></a></li>
-        <li><a href="#rising-1" data-target="rising-1"><span class="progress__num" aria-hidden="true">2</span><span class="progress__label">Budget</span></a></li>
-        <li><a href="#rising-2" data-target="rising-2"><span class="progress__num" aria-hidden="true">3</span><span class="progress__label">Gross vs net</span></a></li>
-        <li><a href="#rising-3" data-target="rising-3"><span class="progress__num" aria-hidden="true">4</span><span class="progress__label">Per resident</span></a></li>
-        <li><a href="#main-message" data-target="main-message"><span class="progress__num" aria-hidden="true">5</span><span class="progress__label">Main message</span></a></li>
-        <li><a href="#solution" data-target="solution"><span class="progress__num" aria-hidden="true">6</span><span class="progress__label">Solution</span></a></li>
-      </ol>
-      <p class="progress__current" aria-hidden="true"></p>
+</header>
+<main id="film">
+  <div class="screen" id="screen">
+    <div id="world" aria-hidden="true">
+      <div id="city-film">
+        <div id="illustrated-harbour">
+          <div id="harbour-field" data-waterline=".71">
+            <img id="harbour-city" src="assets/art/waterfront-night.webp" width="3840" height="2160" alt="" fetchpriority="high">
+            <video id="harbour-motion" muted loop playsinline preload="none"></video>
+          </div>
+        </div>
+        <div id="journey-projection">
+          <picture class="film-poster"><source media="(max-width:730px) and (orientation:portrait)" srcset="assets/art/waterfront-night.webp"><img id="waterfront-poster" src="assets/art/waterfront-night.webp" alt=""></picture>
+          <video id="travel-film" data-film-layer data-primary muted playsinline preload="auto"></video>
+          <video id="return-film" data-film-layer muted playsinline preload="metadata"></video>
+        </div>
+      </div>
+      <canvas id="city-route"></canvas>
+      <div class="stage-prop" data-prop="receipt"><img src="assets/photos/library-slip.webp" alt=""></div>
     </div>
+    <div id="opening-optic" aria-hidden="true"><canvas></canvas></div>
+    <div class="screen-tone" aria-hidden="true"></div>
+    <p id="crossing-location" aria-hidden="true"></p>
+    <div class="voices">
+      <section class="beat opening" data-beat="water" aria-labelledby="title-water">
+        <div class="voice"><p class="locator"><span></span> Toronto waterfront</p>
+          <h1 id="title-water">Where does the<br><em>city’s money go?</em></h1>
+          <p class="line">Look inside the buildings, then follow one of Toronto’s 100 library doors into the city budget.</p>
+          <div class="opening-actions">
+            <button type="button" id="hero-inspect" class="optic-action">Explore the skyline</button>
+            <a class="scene-action start" href="#s-glass"><span class="round-icon" aria-hidden="true">↓</span> Follow one door</a>
+          </div>
+          <p id="optic-discovery" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </section>
+      <section class="beat" data-beat="glass" aria-labelledby="title-glass" inert aria-hidden="true">
+        <div class="voice"><p class="locator"><span></span> Fort York Branch</p>
+          <h2 id="title-glass">Which side of<br><em>the street?</em></h2>
+          <p class="line">Stand at 190 Fort York Boulevard. If you counted this branch, which neighbourhood would you put it in?</p>
+          <div id="door-choice"></div>
+        </div>
+      </section>
+      <section class="beat" data-beat="coverage" aria-labelledby="title-coverage" inert aria-hidden="true">
+        <div class="voice"><p class="locator"><span></span> Fort York Boulevard at Bathurst</p>
+          <h2 id="title-coverage">How many <em>have none?</em></h2>
+          <p class="line">Imagine drawing a line around each of Toronto’s 158 neighbourhoods. How many would have no library branch inside?</p>
+          <div id="boundary-prediction"></div>
+        </div><template data-chart-slot="coverage"></template>
+      </section>
+      <section class="beat" data-beat="tracks" aria-labelledby="title-tracks" inert aria-hidden="true">
+        <div class="voice"><p class="locator"><span></span> 509 Harbourfront · Queens Quay</p>
+          <h2 id="title-tracks">Follow the<br><em>streetcar.</em></h2>
+          <p class="line">Riders on the 509 cross the boundary we just drew. The streetcar runs to Union. To see what Toronto budgets for the ride and for the library door, we go on to City Hall.</p>
+        </div>
+      </section>
+      <section class="beat with-chart" data-beat="ledger" aria-labelledby="title-ledger" inert aria-hidden="true">
+        <div class="voice"><p class="locator"><span></span> Toronto City Hall</p>
+          <h2 id="title-ledger">Where does <br><em>$100 go?</em></h2>
+          <p class="line">Of every $100 in the 2025 gross budget for these eight services, $2.75 goes to the library. Open any service to read its receipt. We’ll take the library’s with us.</p>
+        </div><div class="exhibit" id="budget-inset"></div>
+      </section>
+      <section class="beat" data-beat="net" data-receipt="gross" aria-labelledby="title-net" inert aria-hidden="true">
+        <div class="voice"><p class="locator"><span></span> Gross and net expenditure</p>
+          <h2 id="title-net">Turn the<br><em>receipt over.</em></h2>
+          <p class="line" id="net-reading" aria-live="polite">Children’s Services has a gross budget of $1.67 billion. The library has $269 million. What happens once expected revenue is deducted?</p>
+          <button type="button" class="scene-action" id="turn-receipt" aria-pressed="false"><span class="round-icon" aria-hidden="true">↻</span><span data-turn-label>Deduct revenue</span></button>
+        </div><template data-chart-slot="gross-net"></template>
+      </section>
+      <section class="beat" data-beat="atrium" aria-labelledby="title-atrium" inert aria-hidden="true">
+        <div class="voice"><p class="locator"><span></span> Toronto Reference Library</p>
+          <h2 id="title-atrium">Who shares<br><em>this room?</em></h2>
+          <p class="line">Here on Yonge Street, library funding buys something you can use. Walk from the atrium to the shelves. For each branch like this, how many people are sharing it?</p>
+        </div>
+      </section>
+      <section class="beat with-chart" data-beat="residents" aria-labelledby="title-residents" inert aria-hidden="true">
+        <div class="voice"><p class="locator"><span></span> Branches per resident</p>
+          <h2 id="title-residents">When <em>34</em> <br>overtakes <em>35.</em></h2>
+          <p class="line" id="rate-reading" aria-live="polite">The lower-income group has 35 branches. The higher-income group has 34. Count them again per 10,000 residents.</p>
+        </div><div class="exhibit" id="rate-inset"></div>
+      </section>
+      <section class="beat" data-beat="door" aria-labelledby="title-door" inert aria-hidden="true">
+        <div class="voice"><p class="locator"><span></span> Back at 190 Fort York Boulevard</p>
+          <h2 id="title-door">The name on<br><em>the door.</em></h2>
+          <p class="line">Back at the door you counted, the sign says Fort York. The city records it in <strong>Harbourfront-CityPlace</strong>. Next door, Fort York–Liberty Village records zero branches inside its boundary.</p>
+          <p class="memory" id="door-memory" hidden></p>
+        </div>
+      </section>
+      <section class="beat" data-beat="ending" aria-labelledby="title-ending" inert aria-hidden="true">
+        <div class="voice"><p class="locator"><span></span> Toronto waterfront</p>
+          <h2 id="title-ending">One city.<br><em>Look again.</em></h2>
+          <p class="line">Back on the water, the city looks whole again. Lift each headline to see what it leaves out, then look up the neighbourhood you call home.</p>
+          <button class="scene-action" type="button" data-open="neighbourhood" aria-controls="neighbourhood"><span class="round-icon" aria-hidden="true">↗</span> Find my neighbourhood</button>
+        </div><div id="closing-reveal"></div>
+      </section>
+    </div>
+  </div>
+  <div id="scrollway" aria-hidden="true">
+    <div id="s-water"></div><div id="s-glass"></div><div id="s-coverage"></div><div id="s-tracks"></div><div id="s-ledger"></div><div id="s-net"></div><div id="s-atrium"></div><div id="s-residents"></div><div id="s-door"></div><div id="s-ending"></div>
+  </div>
+</main>
+<nav class="transport" aria-label="Story navigation">
+  <div class="position"><span class="sequence" id="position-number">01 / 10</span><span id="position-name">The waterfront</span></div>
+  <div class="shuttle"><div class="rail" aria-hidden="true"><div class="rail-fill"></div></div><input type="range" min="0" max="9" step=".005" value="0" id="shuttle" aria-label="Scrub through the story" aria-valuetext="The waterfront"></div>
+  <div class="transport-buttons"><button type="button" id="prev" aria-label="Previous scene" disabled>←</button><button type="button" id="next" aria-label="Next scene">→</button></div>
+</nav>
+<dialog class="drawer" id="scene-index" aria-labelledby="index-title"><div class="dialog-head"><p class="kicker">City X-ray</p><button data-close class="close" aria-label="Close scenes">×</button></div>
+  <h2 id="index-title">The <em>journey.</em></h2>
+  <p>One door on Fort York Boulevard leads to three questions. Which neighbourhood gets to count it? How much of the city’s budget opens it? How many people share it? Carry your first guess back to that door.</p>
+  <nav class="stops" aria-label="Jump to a scene">
+    <a href="#s-water">The waterfront</a><a href="#s-glass">190 Fort York Boulevard</a><a href="#s-coverage">Across the boundary</a><a href="#s-tracks">Follow the streetcar</a><a href="#s-ledger">The $100 receipt</a><a href="#s-net">The other side</a><a href="#s-atrium">Inside the library</a><a href="#s-residents">Who shares a branch?</a><a href="#s-door">The same address</a><a href="#s-ending">Your neighbourhood</a>
   </nav>
-
-  <!-- 0. Hero: the markup holds the lens at rest; main.js moves it for mouse users. -->
-  <header class="hero" id="top" data-stage-none>
-    <svg class="hero__skyline" id="hero-skyline" viewBox="0 0 1600 780" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <defs>
-        <path id="sky-back" d="M-30 700V512H-26.4V492H-22.7V478H-11.3V492H-7.6V512H-4V700ZM13 700V553H18.5V533H23.9V519H41.1V533H46.5V553H52V700ZM64 700V500H115V700ZM121 700V472H127.7V452H134.4V438H155.6V452H162.3V472H169V700ZM178 700V492H207V700ZM213 700V538H274V700ZM279 700V484H320V700ZM332 700V499L375 477V700ZM392 700V452L454 430V700ZM467 700V537H528V700ZM538 700V487H546.4V475H557.6V487H566V700ZM572 700V455L631 433V700ZM643 700V440H676V700ZM693 700V466L724 444V700ZM737 700V467H753.2V455H774.8V467H791V700ZM797 700V493H856V700ZM872 700V529H928V700ZM941 700V506H986V700ZM995 700V386H1009.1V374H1027.9V386H1042V700ZM1057 700V401L1096 379V700ZM1105 700V402H1153V700ZM1165 700V389L1205 367V700ZM1213 700V405L1270 383V700ZM1285 700V483H1293.5V463H1302.1V449H1328.9V463H1337.5V483H1346V700ZM1355 700V369H1389V700ZM1397 700V409H1404.8V389H1412.7V375H1437.3V389H1445.2V409H1453V700ZM1462 700V491L1510 469V700ZM1520 700V517H1528.4V497H1536.8V483H1563.2V497H1571.6V517H1580V700ZM1590 700V488H1600.5V476H1614.5V488H1625V700ZM1631 700V549H1637.2V529H1643.3V515H1662.7V529H1668.8V549H1675V700Z"/>
-        <path id="sky-mid" d="M205 700V455H217.6V443H234.4V455H247V700ZM262 700V442L298 420V700ZM312 700V438H358V700ZM372 700V392H383.4V380H398.6V392H410V700ZM424 700V458H430.2V438H436.3V424H455.7V438H461.8V458H468V700ZM482 700V426L516 404V700ZM530 700V446H542.6V434H559.4V446H572V700ZM586 700V470H622V700ZM946 700V414H959.2V402H976.8V414H990V700ZM1000 700V364H1056V700ZM1066 700V411L1090 385L1114 411V700ZM1124 700V347H1142.6V335H1167.4V347H1186V700ZM1196 700V432H1203V412H1210V398H1232V412H1239V432H1246V700ZM1256 700V372H1275.4V326H1280.6V372H1300V700ZM1310 700V420H1366V700ZM1376 700V414L1420 392V700ZM1430 700V446H1445V434H1465V446H1480V700ZM1490 700V424H1532V700ZM1542 700V502H1549.3V482H1556.6V468H1579.4V482H1586.7V502H1594V700Z"/>
-        <path id="sky-landmarks" d="M632 700V606Q740 520 848 606V700ZM836 700C848 560 864 440 868 335L866 330Q842 322 840 312L840 300Q844 286 868 280L871 200L866 197L866 186L872 182L876 178L879 79L881 79L884 178L888 182L894 186L894 197L889 200L892 280Q916 286 920 300L920 312Q918 322 894 330L892 335C896 440 912 560 924 700Z"/>
-        <path id="sky-front" d="M-20 700V548H42V700ZM52 700V502H65.2V490H82.8V502H96V700ZM106 700V554L158 532V700ZM168 700V484H208V700ZM218 700V558H225.6V538H233.1V524H256.9V538H264.4V558H272V700ZM282 700V472H293.4V460H308.6V472H320V700ZM330 700V510H380V700ZM390 700V510L434 488V700ZM444 700V538H460.8V526H483.2V538H500V700ZM510 700V512H552V700ZM560 700V558H596V700ZM934 700V522H980V700ZM990 700V474H1002V462H1018V474H1030V700ZM1040 700V534H1048.1V514H1056.2V500H1081.8V514H1089.9V534H1098V700ZM1108 700V468L1152 446V700ZM1162 700V488H1216V700ZM1226 700V434H1238V422H1254V434H1266V700ZM1276 700V510H1334V700ZM1344 700V496H1350.2V476H1356.3V462H1375.7V476H1381.8V496H1388V700ZM1398 700V496H1413.6V484H1434.4V496H1450V700ZM1460 700V496L1500 474V700ZM1510 700V528H1568V700ZM1576 700V496H1591V484H1611V496H1626V700Z"/>
-
-        <!-- The inside of a building: floors with library books and dollar signs -->
-        <pattern id="cutaway" width="44" height="26" patternUnits="userSpaceOnUse">
-          <rect class="cut-wall" width="44" height="26"/>
-          <path class="cut-floor" d="M0 25.4H44"/>
-          <rect class="cut-book" x="6" y="9" width="11" height="15" rx="1"/>
-          <path class="cut-spine" d="M9 9V24"/>
-          <text class="cut-dollar" x="28" y="22">$</text>
-        </pattern>
-
-        <clipPath id="lake-clip"><rect x="-200" y="660" width="2000" height="120"/></clipPath>
-        <clipPath id="hero-lens-clip"><circle id="hero-lens-clip-circle" cx="930" cy="470" r="120"/></clipPath>
-      </defs>
-
-      <!-- The city as residents see it -->
-      <use href="#sky-back" class="city-back"/>
-      <use href="#sky-mid" class="city-mid"/>
-      <use href="#sky-landmarks" class="city-landmark"/>
-      <path class="city-ribs" d="M652 590Q740 560 828 590M690 660V560M740 660V548M790 660V560"/>
-      <path class="city-window" d="M1343 623h4v6h-4zM1505 510h4v6h-4zM610 517h4v6h-4zM536 480h4v6h-4zM1015 606h4v6h-4zM1042 541h4v6h-4zM1072 523h4v6h-4zM1514 601h4v6h-4zM1262 588h4v6h-4zM1033 476h4v6h-4zM1220 601h4v6h-4zM345 615h4v6h-4zM229 541h4v6h-4zM1325 545h4v6h-4zM211 619h4v6h-4zM1514 614h4v6h-4zM601 556h4v6h-4zM1436 519h4v6h-4zM961 630h4v6h-4zM1271 601h4v6h-4zM979 565h4v6h-4zM610 504h4v6h-4zM1325 454h4v6h-4zM229 606h4v6h-4zM1271 601h4v6h-4zM277 623h4v6h-4zM1400 569h4v6h-4zM1514 562h4v6h-4zM220 606h4v6h-4zM1090 601h4v6h-4zM457 458h4v6h-4zM1166 407h4v6h-4zM211 541h4v6h-4zM229 606h4v6h-4zM601 556h4v6h-4zM1042 515h4v6h-4zM277 558h4v6h-4zM457 627h4v6h-4zM497 451h4v6h-4zM1514 562h4v6h-4zM1099 575h4v6h-4zM1505 601h4v6h-4zM1280 458h4v6h-4zM1316 493h4v6h-4zM610 608h4v6h-4zM229 489h4v6h-4zM848 304h4v4h-4zM856 304h4v4h-4zM864 304h4v4h-4zM872 304h4v4h-4zM880 304h4v4h-4zM888 304h4v4h-4zM896 304h4v4h-4zM904 304h4v4h-4zM912 304h4v4h-4z"/>
-      <use href="#sky-front" class="city-front"/>
-
-      <!-- Lake Ontario with a soft mirrored reflection -->
-      <rect class="lake-band" x="-200" y="660" width="2000" height="120"/>
-      <g clip-path="url(#lake-clip)">
-        <g class="lake-reflection" transform="translate(0 1320) scale(1 -1)">
-          <use href="#sky-mid"/>
-          <use href="#sky-landmarks"/>
-          <use href="#sky-front"/>
-        </g>
-        <path class="lake-ripples" d="M0 672h50M197 687h87M394 702h124M591 717h71M788 732h108M985 747h55M1182 762h92M1379 672h129M1576 687h76M173 702h113M370 717h60M567 732h97M764 747h134M961 762h81M1158 672h118M1355 687h65M1552 702h102M149 717h139M346 732h86M543 747h123M740 762h70M937 672h107M1134 687h54M1331 702h91M1528 717h128M125 732h75"/>
-      </g>
-
-      <!-- Inside the lens: the same buildings as magnified cutaways -->
-      <g clip-path="url(#hero-lens-clip)">
-        <g id="hero-lens-zoom" transform="translate(930 470) scale(1.5) translate(-930 -470)">
-          <rect class="cut-sky" x="-200" y="-200" width="2000" height="860"/>
-          <use href="#sky-back" class="cut-back"/>
-          <use href="#sky-mid" class="cut-building"/>
-          <use href="#sky-landmarks" class="cut-building"/>
-          <use href="#sky-front" class="cut-building"/>
-          <rect class="cut-lake" x="-200" y="660" width="2000" height="300"/>
-        </g>
-      </g>
-
-      <g id="hero-lens" transform="translate(930 470)">
-        <path class="hero-lens__handle" d="M90 90L168 168"/>
-        <circle class="hero-lens__ring" r="120"/>
-        <circle class="hero-lens__rim" r="114"/>
-      </g>
-    </svg>
-
-    <div class="hero__content">
-      <h1>City X-ray<span class="visually-hidden">: </span><span class="hero__subtitle">Look beneath the headline</span></h1>
-      <p class="hero__sub">How Toronto's public resources are distributed, and why headline totals can mislead.</p>
-      <p class="hero__intro">Six short notes on libraries and budgets show what one big number can leave out.</p>
-    </div>
-
-    <a class="scroll-cue" href="#hook">
-      <span>Scroll to begin</span>
-      <svg viewBox="0 0 16 24" aria-hidden="true"><path d="M8 2V21M2 15L8 21L14 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
-  </header>
-
-  <main class="story">
-
-    <!-- 1. Hook (Connie) -->
-    <section class="section reveal" id="hook" data-stage="Hook" aria-labelledby="hook-title">
-      <div class="section__inner">
-        <p class="eyebrow">01 · The hook</p>
-        <h2 id="hook-title">100 library branches. One in every neighbourhood?</h2>
-        <p class="lead">Toronto has 158 neighbourhoods. Many of them have no physical library branch inside their boundaries.</p>
-
-        <figure class="chart-figure">
-          <figcaption class="visually-hidden">Of Toronto's 158 neighbourhoods, 69, or 43.7%, have no physical library branch inside their boundaries. The dots are a schematic, not a map.</figcaption>
-          <div id="hook-chart" class="chart"></div>
-        </figure>
-
-        <p class="note note--center">Residents may still use branches in nearby neighbourhoods. This shows location, not travel access.</p>
-      </div>
-    </section>
-
-    <!-- 2. Rising insight 1 (Jacob) -->
-    <section class="section reveal" id="rising-1" data-stage="Budget" aria-labelledby="rising-1-title">
-      <div class="section__inner">
-        <p class="eyebrow">02 · Budget</p>
-        <h2 id="rising-1-title">Where does the budget go?</h2>
-        <p class="lead">Four of our eight selected services make up most of the selected total.</p>
-
-        <div class="split">
-          <div class="split__chart">
-            <figure class="chart-figure">
-              <figcaption class="visually-hidden">Tile area represents the 2025 approved gross budget. Four of eight selected services make up CAD 7.158 billion, or 73.3%, of the CAD 9.766 billion selected total in the 2025 approved gross operating budget.</figcaption>
-              <div id="treemap-chart" class="chart"></div>
-            </figure>
-            <p class="note">Note: Approved 2025 operating allocations, not actual spending. Share is of 8 selected services, not the whole city budget.</p>
-          </div>
-
-          <aside class="split__side">
-            <div class="stats">
-              <p class="stat stat--surprise"><span class="stat__num">73.3%</span><span class="stat__label">of the selected total</span></p>
-              <p class="stat"><span class="stat__num">CAD 7.158B</span><span class="stat__label">four of eight selected services</span></p>
-              <p class="stat"><span class="stat__num">CAD 9.766B</span><span class="stat__label">selected total, 2025 approved gross operating budget</span></p>
-            </div>
-            <p class="side-text">Four of our eight selected services - TTC conventional transit, Children's Services, Toronto Police Service, and Toronto Employment &amp; Social Services - make up CAD 7.158B, or 73.3%, of the CAD 9.766B selected total.</p>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Rising insight 2 -->
-    <section class="section reveal" id="rising-2" data-stage="Gross vs net" aria-labelledby="rising-2-title">
-      <div class="section__inner">
-        <p class="eyebrow">03 · Gross vs net</p>
-        <h2 id="rising-2-title">Change the lens: gross vs net</h2>
-        <p class="lead">Children's Services and Toronto Public Library swap places when the measure changes.</p>
-
-        <div class="split">
-          <div class="split__chart">
-            <figure class="chart-figure">
-              <figcaption class="visually-hidden">Comparison in progress. Children's Services has the larger gross budget, CAD 1,672.5 million against CAD 268.9 million for Toronto Public Library. By net expenditure the ranking reverses: CAD 94.8 million against CAD 247.1 million.</figcaption>
-              <div id="grossnet-chart" class="chart"></div>
-            </figure>
-            <p class="note"><strong>Net expenditure</strong> = gross expenditure minus budgeted revenues (e.g., provincial and federal funding).</p>
-          </div>
-
-          <aside class="split__side">
-            <div class="stats">
-              <p class="stat"><span class="stat__num">1,672.5 vs 268.9</span><span class="stat__label">Gross, CAD millions: Children's Services vs Library</span></p>
-              <p class="stat stat--surprise"><span class="stat__num">94.8 vs 247.1</span><span class="stat__label">Net, CAD millions: Children's Services vs Library</span></p>
-            </div>
-            <p class="side-text side-text--strong">The ranking reverses.</p>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Rising insight 3 (Ken) -->
-    <section class="section reveal" id="rising-3" data-stage="Per resident" aria-labelledby="rising-3-title">
-      <div class="section__inner">
-        <p class="eyebrow">04 · Per resident</p>
-        <h2 id="rising-3-title">How do library branches compare per resident?</h2>
-        <p class="lead">The higher-income group has about 21% more physical branches per 10,000 residents than the lower-income group.</p>
-
-        <div class="split">
-          <div class="split__chart">
-            <figure class="chart-figure">
-              <figcaption class="visually-hidden">Bar chart of physical library branches per 10,000 residents: lower income 0.344, middle income 0.334, higher income 0.417. Counting only branches open when the inventory was downloaded: 0.314, 0.302 and 0.417.</figcaption>
-              <div id="library-chart" class="chart"></div>
-            </figure>
-            <p class="note">Income groups split Toronto's 158 neighbourhoods into rough thirds by 2020 median household income: lower &le; CAD 79,000, middle CAD 79,000-90,000, higher &gt; CAD 90,000. Population is the 2021 Census count of people in private households.</p>
-            <p class="note">The rate does not rise steadily with income; the gap is mainly between the higher group and the other two.</p>
-            <p class="note">Six branches, all in the lower and middle groups, were closed in October 2026. Counting only open branches, the higher group's rate is about 33% above the lower group's.</p>
-          </div>
-
-          <aside class="split__side">
-            <p class="side-heading">Physical branches per 10,000 residents</p>
-            <div class="stats">
-              <p class="stat"><span class="stat__num">0.344</span><span class="stat__label">Lower income</span></p>
-              <p class="stat"><span class="stat__num">0.334</span><span class="stat__label">Middle income</span></p>
-              <p class="stat stat--surprise"><span class="stat__num">0.417</span><span class="stat__label">Higher income</span></p>
-            </div>
-            <p class="side-text side-text--strong">Higher is about 21% above Lower.</p>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Main message (Connie) -->
-    <section class="section reveal" id="main-message" data-stage="Main message" aria-labelledby="main-message-title">
-      <div class="section__inner">
-        <p class="eyebrow">05 · Main message</p>
-        <h2 id="main-message-title">Look beneath the headline</h2>
-
-        <figure class="chart-figure">
-          <figcaption class="visually-hidden">Three headline claims and what lies beneath them. Gross budgets rank Children's Services above the Library, but net budgets reverse that. Branch rates per 10,000 residents differ by income group. And 100 branches still leave 69 of 158 neighbourhoods without one inside.</figcaption>
-          <div id="lens-chart" class="chart"></div>
-        </figure>
-
-        <p class="main-message">Before judging whether a community is well served, residents should ask what a number includes and how many people it serves.</p>
-        <p class="lead">Headline totals give an incomplete picture of Toronto's public resources.</p>
-        <p class="note">They cannot show how resources compare across services and communities.</p>
-      </div>
-    </section>
-
-    <!-- 6. Solution -->
-    <section class="section reveal" id="solution" data-stage="Solution" aria-labelledby="solution-title">
-      <div class="section__inner">
-        <p class="eyebrow">06 · Solution</p>
-        <h2 id="solution-title">How can residents make better comparisons?</h2>
-
-        <div class="check-cards">
-          <label class="check-card">
-            <input class="visually-hidden" type="checkbox">
-            <span class="check-card__box" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 17 L13.5 23.5 L25 9" pathLength="1"/></svg></span>
-            <span class="check-card__text">
-              <strong>Check gross vs net</strong>
-              <span>Ask what each budget figure includes.</span>
-            </span>
-          </label>
-          <label class="check-card">
-            <input class="visually-hidden" type="checkbox">
-            <span class="check-card__box" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 17 L13.5 23.5 L25 9" pathLength="1"/></svg></span>
-            <span class="check-card__text">
-              <strong>Use per-resident rates</strong>
-              <span>Read them alongside total counts.</span>
-            </span>
-          </label>
-          <label class="check-card">
-            <input class="visually-hidden" type="checkbox">
-            <span class="check-card__box" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 17 L13.5 23.5 L25 9" pathLength="1"/></svg></span>
-            <span class="check-card__text">
-              <strong>Check nearby access</strong>
-              <span>Consider travel distance, opening hours and capacity, including branches outside your neighbourhood.</span>
-            </span>
-          </label>
-        </div>
-
-        <p class="closing">Specific funding or siting decisions need more evidence; the first step is asking better questions of the data.</p>
-      </div>
-    </section>
-  </main>
-
-  <!-- 7. Footer -->
-  <footer class="site-footer">
-    <div class="site-footer__inner">
-      <h2>About the data</h2>
-      <div class="site-footer__cols">
-        <div>
-          <h3>Sources</h3>
-          <p>City of Toronto Open Data:</p>
-          <ul>
-            <li><a href="https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/">Operating budget</a>, 2025</li>
-            <li><a href="https://open.toronto.ca/dataset/library-branch-general-information/">Toronto Public Library branch inventory</a>, downloaded October 2026</li>
-            <li><a href="https://open.toronto.ca/dataset/neighbourhood-profiles/">Neighbourhood Profiles</a>, 2021 Census population, 2020 household income</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Limitations</h3>
-          <ul>
-            <li>Approved budgets are not actual spending.</li>
-            <li>Mixed-year snapshot.</li>
-            <li>Associations, not causes.</li>
-            <li>Neighbourhood boundaries are not library service areas.</li>
-          </ul>
-        </div>
-      </div>
-      <p class="site-footer__team">Ken (Henry) Chen, Jacob Zhou, Connie (Mengxuan) Guo</p>
-      <p class="site-footer__status">Prototype I - work in progress</p>
-    </div>
-  </footer>
-
-  <script>
-    if (location.protocol === 'file:') document.getElementById('file-warning').hidden = false;
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script type="module" src="js/main.js" onerror="document.documentElement.classList.remove('js')"></script>
+  <fieldset class="mix"><legend>Sound mix</legend><label><input type="checkbox" id="music-enabled" checked> Music</label><label><input type="checkbox" id="effects-enabled" checked> Atmosphere &amp; effects</label></fieldset>
+  <button type="button" class="text-link" data-open="credits">Data, photography &amp; credits ↗</button>
+</dialog>
+<dialog class="drawer" id="neighbourhood" aria-labelledby="lookup-title"><div class="dialog-head"><p class="kicker">Toronto · 158 neighbourhoods</p><button data-close class="close" aria-label="Close neighbourhood lookup">×</button></div><h2 id="lookup-title">Near <em>home.</em></h2><p>A boundary count is one way to describe your neighbourhood. For the trip you would actually take, check nearby doors, opening hours and routes.</p><div id="local-lookup"></div>
+  <fieldset id="field-checklist"><legend>Three questions to take with you</legend>
+    <label><input type="checkbox"><span>Is that the gross budget or the amount after revenue?</span></label>
+    <label><input type="checkbox"><span>How many residents share each branch?</span></label>
+    <label><input type="checkbox"><span>Can I reach an open branch with room for what I need?</span></label>
+  </fieldset><button type="button" class="text-link" data-open="credits">Read the methods ↗</button></dialog>
+<dialog class="drawer" id="credits" aria-labelledby="sources-title"><div class="dialog-head"><p class="kicker">City X-ray</p><button data-close class="close" aria-label="Close credits">×</button></div><h2 id="sources-title">Field <em>notes.</em></h2>
+  <h3>The budget</h3><p>The eight selected services had a combined approved 2025 gross operating budget of $9.766 billion. The four largest accounted for 73.3% of that amount. Every $100 shown uses that same eight-service total. These are approved amounts. Actual spending can differ. Net expenditure deducts expected revenues. Amounts are Canadian dollars. The treemap and library receipt use the City’s budget data.</p><a href="https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/">City of Toronto operating budget</a> · <a href="https://open.toronto.ca/open-data-licence/">Open Government Licence – Toronto</a>
+  <h3>The neighbourhoods</h3><p>We joined the October 18, 2026 physical branch inventory to Toronto’s 158 neighbourhoods by ID. The income groups use 2020 median household income: up to $79,000, over $79,000 through $90,000, and over $90,000. For each group we divide the total branch count by its 2021 private-household population and multiply by 10,000. This approach measures provision inside boundaries. The inventory, population and incomes come from different years. The comparison describes how provision varies by income group. Travel time, hours and capacity require additional data.</p><a href="https://open.toronto.ca/dataset/library-branch-general-information/">Branch inventory</a> · <a href="https://www.toronto.ca/city-government/data-research-maps/neighbourhoods-communities/neighbourhood-profiles/">Neighbourhood profiles</a> · <a href="https://tpl.ca/locations/FO/">Fort York Branch</a>
+  <h3>Along the route</h3><p>The location tracing uses the city’s published neighbourhood boundaries and eastbound 509 alignment. The line terminates at Union Station. City Hall is a separate stop in this story.</p><a href="https://gis.toronto.ca/arcgis/rest/services/cot_geospatial26/FeatureServer/71">City of Toronto neighbourhood boundaries</a> · <a href="https://gis.toronto.ca/arcgis/rest/services/cot_geospatial7/FeatureServer/12">TTC streetcar routes</a> · <a href="https://open.toronto.ca/open-data-licence/">Open Government Licence – Toronto</a>
+  <h3>On location</h3><p>The waterfront and its cutaway interiors are an original illustration. The stacks of money invite you to explore the budget. The City Hall treemap gives the actual amounts. The itinerary connects separately photographed places in Toronto. The entrance, gallery and aisle sequence uses photographs of the Toronto Reference Library to reconstruct a walk. The book-selection close-up was filmed separately. Fort York Branch is at 190 Fort York Boulevard. The 509 footage follows Queens Quay. The film credits identify the locations and any illustrative close-ups.</p><div id="film-credits"></div><details><summary>Still photography</summary><div id="photo-credits"></div></details>
+  <h3>Story &amp; sound</h3><p>CSC316 · University of Toronto. Connie (Mengxuan) Guo designed the opening magnifier, boundary reveal, story navigation and closing X-ray. Ken (Henry) Chen developed the neighbourhood comparison. Jacob Zhou developed the eight-service budget treemap. Original score and sound design for City X-ray. The 509 sequence includes the streetcar’s recorded wheels on Queens Quay.</p>
+</dialog>
+<dialog class="chart-lab" id="budget-lab" aria-labelledby="budget-detail-title"><div class="lab-content"><div class="dialog-head"><h2 id="budget-detail-title">The city’s <em>receipt.</em></h2><button data-close class="close" aria-label="Return to the budget scene">×</button></div><div id="treemap-chart"></div></div></dialog>
+<dialog class="chart-lab" id="rates-lab" aria-labelledby="rate-detail-title"><div class="lab-content"><div class="dialog-head"><h2 id="rate-detail-title">Sharing <em>the branches.</em></h2><button data-close class="close" aria-label="Return to the stacks">×</button></div><div id="library-chart"></div></div></dialog>
+<noscript><div class="noscript">This photographic walk uses JavaScript for scrolling. Toronto’s 100 branches leave 69 of 158 neighbourhoods without a branch inside their boundaries. Per 10,000 residents the higher-income group has 0.417 branches, compared with 0.344 in the lower-income group.</div></noscript>
 </body>
 </html>

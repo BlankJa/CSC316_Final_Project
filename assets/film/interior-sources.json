@@ -1,0 +1,32 @@
+[
+  {
+    "files": ["interior-city-hall-lobby-360.webp", "city-hall-lobby-pan.mp4", "toronto-journey.mp4", "toronto-journey-mobile.mp4"],
+    "title": "Toronto City Hall at lobby panoramic 360 degrees",
+    "photographer": "Nicholas Moreau",
+    "date": "2009-05-24",
+    "location": "Lobby of Toronto City Hall, Toronto, Ontario, Canada",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_City_Hall_at_lobby_panoramic_360_degrees.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/49/Toronto_City_Hall_at_lobby_panoramic_360_degrees.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "originalPixels": [17642, 1654],
+    "pixels": [8192, 768],
+    "projection": "Horizontal 360-degree panorama of a single location stitched in Microsoft ICE. Limited vertical coverage.",
+    "changes": "Resized and encoded as WebP. The film excerpt uses a virtual camera pan projected from the original panorama. The adaptation is licensed under CC BY-SA 3.0."
+  },
+  {
+    "files": ["interior-reference-library-atrium.webp", "reference-library-atrium-pan.mp4", "toronto-journey.mp4", "toronto-journey-mobile.mp4"],
+    "title": "Toronto public library atrium",
+    "photographer": "Rubenquidam",
+    "date": "2013-12-04",
+    "location": "Central atrium, Toronto Reference Library, Toronto, Ontario, Canada",
+    "source": "https://commons.wikimedia.org/wiki/File:Toronto_public_library_atrium.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/5/56/Toronto_public_library_atrium.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "originalPixels": [7198, 10415],
+    "pixels": [3594, 5200],
+    "projection": "Vertical photographic panorama showing the first-floor study area, the four upper floors and the skylight. Horizontal coverage is partial.",
+    "changes": "Resized and encoded as WebP. The film excerpt moves its view from the ground floor toward the upper galleries within this panorama. The adaptation is licensed under CC BY-SA 4.0."
+  }
+]
