@@ -1,0 +1,99 @@
+/* The time rule sits in the photographic scene with the same warm group ink
+   as the branch-count comparison. Line pattern and marker both identify groups. */
+#hours-inset {
+  width: 100%; max-width: 35rem; min-width: 0; padding-bottom: .3rem;
+}
+.hours-chart {
+  --hours-higher: var(--inset-accent);
+  --hours-middle: #b9b2a9;
+  --hours-lower: #f6eada;
+  --hours-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.hours-head {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .72rem;
+  padding-bottom: .34rem; border-bottom: 1px solid var(--inset-rule);
+}
+.hours-weekday {
+  min-height: 42px; padding: .26rem .33rem .26rem 0; border: 0; border-radius: 0;
+  cursor: pointer; color: var(--inset-text); background-color: transparent; color-scheme: dark;
+  font: 550 .9rem/1.2 var(--font-sans);
+}
+.hours-weekday option { background: var(--film-charcoal); color: var(--film-paper); }
+.hours-clock {
+  color: var(--inset-text); font: 400 clamp(1.9rem,2.7vw,2.65rem)/1 var(--font-display);
+  letter-spacing: -.025em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
+}
+.hours-total { margin-inline-start: auto; align-self: center; color: var(--inset-muted); font: 500 .78rem/1.3 var(--font-sans); }
+.hours-total strong { color: var(--inset-text); font-variant-numeric: tabular-nums; }
+.hours-chart p.hours-unit { margin: .6rem 0 .15rem; color: var(--inset-muted); font: 500 .76rem/1.35 var(--font-sans); }
+.hours-field { position: relative; width: 100%; height: clamp(102px,15svh,153px); }
+.hours-field > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hours-grid line { stroke: var(--inset-rule); stroke-width: .65; stroke-dasharray: 1 4; }
+.hours-grid .tick:first-of-type line { stroke-dasharray: none; }
+.hours-grid text { fill: var(--inset-muted); font: 500 10.5px var(--hours-mono); }
+.hours-chart [data-group="Lower"] { --hours-group: var(--hours-lower); }
+.hours-chart [data-group="Middle"] { --hours-group: var(--hours-middle); }
+.hours-chart [data-group="Higher"] { --hours-group: var(--hours-higher); }
+.hours-line { fill: none; stroke: var(--hours-group); stroke-width: 1.85; stroke-linejoin: round; }
+.hours-line[data-group="Middle"] { stroke-dasharray: 2 3; }
+.hours-line[data-group="Higher"] { stroke-dasharray: 7 3; stroke-width: 2.2; }
+.hours-mark { fill: var(--hours-group); stroke: #231c16; stroke-width: .8; }
+.hours-rule { stroke: var(--inset-text); stroke-width: 1; }
+.hours-knob { fill: var(--inset-text); stroke: #231c16; stroke-width: 1.25; }
+.hours-range {
+  position: absolute; inset: 0 var(--hours-right) 0 var(--hours-left);
+  display: block; width: calc(100% - var(--hours-left) - var(--hours-right)); height: 100%;
+  padding: 0; margin: 0; border: 0; background: transparent; appearance: none;
+  opacity: 0; cursor: ew-resize; touch-action: none;
+}
+.hours-range::-webkit-slider-runnable-track { background: transparent; height: 100%; }
+.hours-range::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; background: transparent; }
+.hours-range::-moz-range-track { background: transparent; height: 100%; }
+.hours-range::-moz-range-thumb { border: 0; width: 1px; height: 100%; background: transparent; }
+.hours-field:has(.hours-range:focus-visible) { outline: 2px solid var(--film-focus); outline-offset: 2px; }
+.hours-times { position: relative; height: 39px; margin: -.2rem var(--hours-right) 0 var(--hours-left); }
+.hours-times button {
+  position: absolute; transform: translateX(-50%); height: 100%; padding: 0 .25rem;
+  border: 0; background: transparent; white-space: nowrap; color: var(--inset-muted);
+  font: 500 .72rem/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.hours-times button:first-child { transform: none; padding-left: 0; }
+.hours-times button:last-child { transform: translateX(-100%); padding-right: 0; }
+.hours-times button[aria-pressed="true"] { color: var(--inset-text); text-decoration: underline; text-underline-offset: .28em; }
+.hours-weekday:focus-visible { outline: 2px solid var(--film-focus); outline-offset: 1px; }
+.hours-numbers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem .6rem; border-top: 1px solid var(--inset-rule); padding-top: .51rem; margin: 0; }
+.hours-numbers dt { display: flex; align-items: center; gap: .32rem; color: var(--inset-muted); font: 550 .79rem/1.25 var(--font-sans); white-space: nowrap; }
+.hours-numbers dt svg { flex: 0 0 18px; }
+.hours-numbers dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: .12rem .34rem; margin: .25rem 0 0; }
+.hours-numbers strong { color: var(--hours-group); font: 400 clamp(1.5rem,1.95vw,1.85rem)/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+.hours-numbers dd span { color: var(--inset-muted); font: 500 .68rem/1.24 var(--font-sans); font-variant-numeric: tabular-nums; }
+@media (max-width: 730px) {
+  #hours-inset { max-width: 34rem; }
+  .hours-field { height: clamp(90px,13svh,128px); }
+  .hours-times { height: 36px; }
+}
+@media (max-width: 390px) {
+  .hours-head { gap: .14rem .42rem; }
+  .hours-total { font-size: .72rem; }
+  .hours-numbers { column-gap: .2rem; }
+  .hours-numbers dt { gap: .23rem; font-size: .72rem; }
+  .hours-numbers dt svg { max-width: 14px; flex-basis: 14px; }
+  .hours-numbers dd { gap: .1rem .22rem; }
+}
+@media (max-height: 640px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) {
+  .hours-chart p.hours-unit { margin-top: .3rem; }
+  .hours-weekday { min-height: 32px; }
+  .hours-clock { font-size: 1.65rem; }
+  .hours-field { height: 84px; }
+  .hours-times { height: 32px; }
+  .hours-numbers { padding-top: .32rem; }
+  .hours-numbers dd { margin-top: .12rem; }
+}
+@media (forced-colors: active) {
+  .hours-field { background: Canvas; }
+  .hours-line { stroke: CanvasText; }
+  .hours-mark, .hours-knob { fill: CanvasText; stroke: Canvas; }
+  .hours-rule, .hours-grid line { stroke: CanvasText; }
+  .hours-grid text { fill: CanvasText; }
+  .hours-field:has(.hours-range:focus-visible), .hours-weekday:focus-visible { outline-color: Highlight; }
+}

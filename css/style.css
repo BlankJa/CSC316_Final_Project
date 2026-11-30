@@ -41,7 +41,6 @@ button[disabled] { cursor: default; }
 @keyframes soundlevels { to { transform: scaleY(.45); } }
 .screen { position: fixed; inset: 0; overflow: hidden; overflow: clip; isolation: isolate; background: var(--film-charcoal); }
 #world { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
-.stage-prop { position: absolute; inset: 0; visibility: hidden; }
 .screen-tone { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(0deg,#100f0edc, transparent 17%, transparent 85%, #100f0e30); }
 .voices { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 .beat {
@@ -82,11 +81,10 @@ button[disabled] { cursor: default; }
 .exhibit { opacity: var(--marks-ink,1); width: clamp(18rem,32vw,31rem); max-width: 100%; justify-self: end; }
 .with-chart .voice { max-width: 34rem; }
 .beat[data-beat=ending] .line { max-width: 39ch; }
-.beat[data-beat=net] .line { min-height: 4.5em; }
 #scrollway { position: relative; pointer-events: none; }
 #scrollway > div { height: 123vh; height: 123svh; }
-#scrollway > :is(#s-ledger,#s-residents,#s-net,#s-glass) { height: 150svh; }
-#scrollway > :is(#s-net,#s-residents) { height: 205svh; }
+#scrollway > :is(#s-ledger,#s-residents,#s-door,#s-glass) { height: 150svh; }
+#scrollway > :is(#s-door,#s-residents) { height: 205svh; }
 #scrollway > :last-child { height: 100vh; height: 100lvh; }
 .transport { bottom: 0; height: calc(var(--transport-height) + env(safe-area-inset-bottom,0px)); padding-bottom: env(safe-area-inset-bottom,0px); color: var(--film-paper); gap: clamp(1rem,3.2vw,3.7rem); background: linear-gradient(transparent,#11100fb0); }
 .position { display: flex; align-items: center; gap: .9rem; font-size: .75rem; min-width: max(12.8rem,19vw); }
@@ -163,7 +161,6 @@ button[disabled] { cursor: default; }
   .exhibit { max-height: calc(100dvh - 6.1rem); overflow: auto; overscroll-behavior: contain; }
   .scene-action { margin-top: .4rem; }
   .voice:has(#door-choice) { grid-column: 1 / -1; max-width: 35rem; }
-  .beat[data-beat=net] .line { min-height: 0; }
 }
 @media (max-width: 730px) and (max-height: 640px) and (orientation: portrait) {
   .with-chart { gap: .4rem; }
@@ -175,7 +172,7 @@ button[disabled] { cursor: default; }
 /* A local photographic flag keeps the City Hall and atrium highlights out
    of small text while the rest of the architecture stays in direct light. */
 @media (max-width: 730px), (max-height: 630px) {
-  .with-chart .voice::before, .beat:is([data-beat=glass],[data-beat=tracks],[data-beat=net],[data-beat=door]) .voice::before {
+  .with-chart .voice::before, .beat:is([data-beat=glass],[data-beat=tracks],[data-beat=door]) .voice::before {
     content: ""; position: absolute; z-index: -1; pointer-events: none;
     inset: -2rem -2.75rem -1.7rem calc(-1 * var(--edge));
     background: radial-gradient(ellipse farthest-side at 38% 55%,

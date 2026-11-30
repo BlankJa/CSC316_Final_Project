@@ -28,11 +28,6 @@
       "focus": 0.5279
     },
     {
-      "id": "net",
-      "time": 24.208333333333332,
-      "focus": 0.51046
-    },
-    {
       "id": "atrium",
       "time": 30.708333333333332,
       "focus": 0.70393
@@ -215,7 +210,7 @@
       "sourceIn": 1.125
     },
     {
-      "shot": "City Hall lobby and the library receipt",
+      "shot": "City Hall lobby",
       "firstFrame": 474,
       "endFrame": 630,
       "source": "city-hall-receipt-pan.mp4",

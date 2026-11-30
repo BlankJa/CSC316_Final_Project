@@ -51,22 +51,6 @@ function along(line, fraction) {
   return [mix(line.points[i - 1][0], line.points[i][0], t), mix(line.points[i - 1][1], line.points[i][1], t)];
 }
 
-function stationReceipt(world) {
-  const paper = world.querySelector('[data-prop="receipt"]');
-  const face = paper?.querySelector('picture') || paper?.querySelector('img');
-  if (!paper || !face || paper.querySelector('.receipt-turn')) return paper;
-  const turn = document.createElement('div');
-  turn.className = 'receipt-turn';
-  const reverse = document.createElement('div');
-  reverse.className = 'receipt-reverse';
-  reverse.innerHTML = '<small>Toronto · 2025</small><strong>Net operating<br>budget</strong>' +
-    '<span>Toronto Public Library<b>$247.1M</b></span>' +
-    '<span>Children’s Services<b>$94.8M</b></span><small>CAD · after revenue</small>';
-  paper.append(turn);
-  turn.append(face, reverse);
-  return paper;
-}
-
 let stage;
 
 function init() {
@@ -75,8 +59,8 @@ function init() {
   const canvas = world.querySelector('#city-route');
   let ctx;
   try { ctx = canvas?.getContext('2d', { alpha: true }); } catch { /* Reading and the film continue. */ }
-  const surface = { world, canvas, ctx, paper: stationReceipt(world), w: 0, h: 0, pixel: 0,
-    last: -1, reduced: false, hadMap: false, choice: '', paperOpacity: null };
+  const surface = { world, canvas, ctx, w: 0, h: 0, pixel: 0,
+    last: -1, reduced: false, hadMap: false, choice: '' };
   try { surface.choice = sessionStorage.getItem('city-xray.fort-york-choice') || ''; } catch { /* Optional recollection. */ }
   function invalidate() {
     if (stage !== surface || surface.last < 0) return;
@@ -280,39 +264,6 @@ function drawSurvey(s, p, reduced) {
   ctx.globalAlpha = 1;
 }
 
-// A library receipt starts at the library's own rectangle in the ledger.
-// Both ends are measured in the current layout, including the portrait edition.
-function receiptHandoff(s,p,reduced) {
-  const paper=s.paper;
-  if (reduced || p<4.10 || p>=4.91) {
-    if (s.flight) {
-      paper.style.removeProperty('--slip-x');
-      paper.style.removeProperty('--slip-y');
-      paper.style.removeProperty('--slip-scale');
-      paper.style.removeProperty('--slip-angle');
-      s.flight=null;
-    }
-    return;
-  }
-  if (!s.flight || s.flight.width!==innerWidth || s.flight.height!==innerHeight) {
-    const tile=document.querySelector('#budget-inset [data-rank="8"]');
-    if (!tile || !paper.offsetWidth) return;
-    const cell=tile.getBoundingClientRect();
-    if (cell.width<1 || cell.height<1) return;
-    s.flight={
-      width:innerWidth, height:innerHeight,
-      dx: cell.left+cell.width/2-paper.offsetLeft,
-      dy: cell.top+cell.height/2-paper.offsetTop,
-      scale:clamp(Math.min(cell.width/paper.offsetWidth,cell.height/Math.max(1,paper.offsetHeight)),.055,.33),
-    };
-  }
-  const t=smooth(4.14,4.85,p), rest=1-t;
-  paper.style.setProperty('--slip-x',(s.flight.dx*rest).toFixed(2)+'px');
-  paper.style.setProperty('--slip-y',(s.flight.dy*rest).toFixed(2)+'px');
-  paper.style.setProperty('--slip-scale',mix(s.flight.scale,1,t).toFixed(4));
-  paper.style.setProperty('--slip-angle',(3*t).toFixed(2)+'deg');
-}
-
 /** Paint an absolute story position. The native film has its own playback clock;
  * nothing here cuts, replaces, crops or moves its images. */
 export function paintWorld(progress = 0, reduced = false) {
@@ -321,20 +272,9 @@ export function paintWorld(progress = 0, reduced = false) {
     stage = init();
   }
   if (!stage) return;
-  const p = clamp(Number.isFinite(progress) ? progress : 0, 0, 9);
+  const p = Number.isFinite(progress) ? Math.max(0, progress) : 0;
   if (stage.last === p && stage.reduced === reduced) return;
   stage.last = p;
-  if (reduced !== stage.reduced) stage.world.dataset.still = String(Boolean(reduced));
   stage.reduced = reduced;
   drawSurvey(stage, p, reduced);
-  if (stage.paper) {
-    receiptHandoff(stage,p,reduced);
-    const opacity = reduced ? Number(Math.round(p) === 5) :
-      smooth(4.15, 4.36, p) * (1 - smooth(5.22, 5.54, p));
-    if (opacity !== stage.paperOpacity) {
-      stage.paper.style.opacity = opacity.toFixed(3);
-      stage.paper.style.visibility = opacity > .002 ? 'visible' : 'hidden';
-      stage.paperOpacity = opacity;
-    }
-  }
 }

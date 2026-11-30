@@ -1,7 +1,8 @@
-"""Build data/library_rates.csv for panel 4: physical library branches per 10,000 residents by income group."""
+"""Build the income-group rates, neighbourhood lookup and regular branch hours from verified Toronto snapshots."""
 import argparse
 import csv
 import hashlib
+import re
 import statistics
 from pathlib import Path
 
@@ -22,6 +23,7 @@ NAME_ROW, ID_ROW = "Neighbourhood Name", "Neighbourhood Number"
 POPULATION_ROW = "Total - Age groups of the population - 25% sample data"
 INCOME_ROW = "Median total income of household in 2020 ($)"
 GROUPS = ("Lower", "Middle", "Higher")
+DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 def verified(path, sha256):
@@ -52,8 +54,8 @@ def read_branches(path, hoods):
         hood = hoods.get(int(r["NBHDNo"]))
         if hood is None or hood["name"] != r["NBHDName"].strip():
             raise ValueError(f"Branch {r['BranchCode']} does not match the 158-neighbourhood model.")
-    # A branch whose whole Hours field reads "Closed" was shut for renovation when downloaded.
-    return [dict(neighbourhood=int(r["NBHDNo"]), open=r["Hours"].strip() != "Closed") for r in records]
+    return [dict(code=r["BranchCode"], name=r["BranchName"], neighbourhood=int(r["NBHDNo"]),
+                 hours=r["Hours"].strip(), open=r["Hours"].strip() != "Closed") for r in records]
 
 
 def build(hoods, branches):
@@ -61,7 +63,7 @@ def build(hoods, branches):
     cuts = statistics.quantiles([h["income"] for h in hoods.values()], n=3)
     if cuts != [79000, 90000]:
         raise ValueError(f"Tertile cut points moved to {cuts}; review the published groups.")
-    low_cut, high_cut = 79000, 90000
+    low_cut, high_cut = map(int, cuts)
 
     def group(income):
         return GROUPS[0] if income <= low_cut else GROUPS[1] if income <= high_cut else GROUPS[2]
@@ -70,9 +72,14 @@ def build(hoods, branches):
     for b in branches:
         counts[b["neighbourhood"]][0] += 1
         counts[b["neighbourhood"]][1] += b["open"]
+    lookup = [
+        dict(neighbourhood_id=i, neighbourhood_name=hoods[i]["name"],
+             physical_branches=counts[i][0], income_group=group(hoods[i]["income"]))
+        for i in sorted(hoods)
+    ]
     rows = []
     for name, (low, high) in zip(GROUPS, ((None, low_cut), (low_cut, high_cut), (high_cut, None))):
-        members = [i for i, h in hoods.items() if group(h["income"]) == name]
+        members = [row["neighbourhood_id"] for row in lookup if row["income_group"] == name]
         population = sum(hoods[i]["population"] for i in members)
         total = sum(counts[i][0] for i in members)
         open_now = sum(counts[i][1] for i in members)
@@ -86,6 +93,52 @@ def build(hoods, branches):
         ))
     if sum(r["branches"] for r in rows) != 100 or sum(r["neighbourhoods_without_branch"] for r in rows) != 69:
         raise ValueError("Group totals no longer match 100 branches and 69 neighbourhoods without one.")
+    return rows, lookup
+
+
+def clock24(text):
+    # Some a.m./p.m. markers in the source omit the final period.
+    match = re.fullmatch(r"(1[0-2]|[1-9])(?::([0-5][0-9]))? ([ap])\.m\.?", text.strip())
+    if not match:
+        raise ValueError(f"Unrecognised clock time {text!r}.")
+    hour, minute, half = match.groups()
+    return f"{int(hour) % 12 + (12 if half == 'p' else 0):02d}:{minute or '00'}"
+
+
+def regular_intervals(hours):
+    if hours == "Closed":
+        for day in DAYS:
+            yield day, "", "", "closed_snapshot"
+        return
+    sections = [section.strip().split(" ", 1) for section in hours.split(";")]
+    if [section[0] for section in sections] != list(DAYS):
+        raise ValueError(f"Expected one schedule per weekday in {hours!r}.")
+    for day, periods in sections:
+        if periods == "Closed":
+            yield day, "", "", "closed_day"
+            continue
+        previous_close = ""
+        for interval in periods.split(" & "):
+            opens, closes = map(clock24, interval.split(" to "))
+            if opens < previous_close or closes <= opens:
+                raise ValueError(f"Overlapping or invalid interval in {day} {periods!r}.")
+            yield day, opens, closes, "scheduled"
+            previous_close = closes
+
+
+def build_hours(branches, lookup):
+    neighbourhoods = {row["neighbourhood_id"]: row for row in lookup}
+    rows = []
+    for branch in sorted(branches, key=lambda b: b["code"]):
+        hood = neighbourhoods[branch["neighbourhood"]]
+        for day, opens, closes, status in regular_intervals(branch["hours"]):
+            note = ""
+            if branch["code"] == "VV" and day == "Thu" and opens == "00:30":
+                note = "Published opening is 12:30 a.m.; early hours unverified."
+            rows.append(dict(branch_code=branch["code"], branch_name=branch["name"],
+                             neighbourhood_id=hood["neighbourhood_id"], neighbourhood_name=hood["neighbourhood_name"],
+                             income_group=hood["income_group"], day=day, opens=opens, closes=closes,
+                             status=status, note=note))
     return rows
 
 
@@ -95,13 +148,17 @@ def main():
     args = parser.parse_args()
     hoods = read_neighbourhoods(verified(args.raw / PROFILES[0], PROFILES[2]))
     branches = read_branches(verified(args.raw / LIBRARY[0], LIBRARY[2]), hoods)
-    rows = build(hoods, branches)
-    with (DATA / "library_rates.csv").open("w", newline="", encoding="utf-8") as out:
-        writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    rates, lookup = build(hoods, branches)
+    hours = build_hours(branches, lookup)
+    for filename, rows in (("library_rates.csv", rates), ("neighbourhood_branch_counts.csv", lookup),
+                           ("branch_hours.csv", hours)):
+        with (DATA / filename).open("w", newline="", encoding="utf-8") as out:
+            writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
     closed = sum(not b["open"] for b in branches)
-    print(f"Verified {len(branches)} physical branches ({closed} closed) across {len(hoods)} neighbourhoods.")
+    print(f"Verified {len(branches)} physical branches ({closed} closed) across {len(hoods)} neighbourhoods"
+          f" and wrote {len(hours)} regular-hours records.")
 
 
 if __name__ == "__main__":

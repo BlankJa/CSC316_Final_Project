@@ -57,7 +57,7 @@
   border-color: currentColor;
 }
 .local-vote-option:focus-within, .local-reveal-summary:focus-visible,
-#local-lookup :is(a, select):focus-visible, #door-result a:focus-visible {
+#local-lookup :is(a, select, button):focus-visible, #door-result a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
@@ -139,6 +139,23 @@
 .local-select option { background: #fff; color: #282520; }
 #local-lookup .local-lookup-summary { margin: .85rem 0 .2rem; font-size: 1rem; line-height: 1.45; }
 .local-branch-count { font-weight: 650; }
+#local-lookup .local-lookup-group {
+  margin: .2rem 0;
+  color: inherit;
+  font: 500 .95rem/1.45 var(--font-sans, sans-serif);
+}
+.local-compare {
+  min-height: 44px;
+  padding: .35rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 600 .93rem/1.4 var(--font-sans, sans-serif);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  cursor: pointer;
+}
+.local-compare[hidden] { display: none; }
 #local-lookup .local-lookup-note, #local-lookup .local-lookup-links {
   margin: .35rem 0 0;
   color: inherit;

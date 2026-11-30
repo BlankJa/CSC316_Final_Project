@@ -4,7 +4,7 @@ const media = new URL('../assets/film/',import.meta.url);
 const clamp = (v,low=0,high=1) => Math.min(high,Math.max(low,v));
 const ease = t => { t = clamp(t); return t*t*(3-2*t); };
 let stage, field, city, motion, projection;
-let width = 0, height = 0, position = 0, reduced = false, portrait = false;
+let width = 0, height = 0, position = 0, ending, reduced = false, portrait = false;
 let origin, lens, phase = 'harbour', clip = '', blocked = false, playPending = false;
 
 function frameWorld() {
@@ -30,7 +30,7 @@ function cameraOrigin() {
 
 function compose() {
   if (!width || !height) return;
-  const amount = position < 1 ? ease((position-.025)/.43) : 1-ease((position-8.65)/.32);
+  const amount = position < 1 ? ease((position-.025)/.43) : 1-ease((position-(ending-.35))/.32);
   const nextPhase = amount === 0 ? 'harbour' : amount === 1 ? 'documentary' : 'iris';
   if (nextPhase === 'iris' && (!origin || phase !== 'iris')) origin = cameraOrigin();
   phase = nextPhase;
@@ -78,7 +78,8 @@ export function positionHarbour(p,still,mobile) {
   playWater();
 }
 
-export function initHarbour() {
+export function initHarbour(endingPosition) {
+  ending = endingPosition;
   stage = document.getElementById('city-film');
   field = document.getElementById('harbour-field');
   city = document.getElementById('harbour-city');

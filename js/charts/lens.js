@@ -1,32 +1,76 @@
 import { getPrediction } from '../prediction.js';
 
-// The three closing notes use the same figures as the budget, branch-rate and
-// neighbourhood exports. Each printed headline and its underprint share a face.
-const subjects = [
-  {
-    id: 'boundary', label: 'Boundaries',
-    headline: 'Toronto has <strong>100 library branches</strong>.',
-    evidence: '<strong>69 of 158</strong> neighbourhoods have no branch inside their boundary. Residents can cross that line.',
-    short: '<strong>69 of 158</strong> neighbourhoods have no branch inside.'
-  },
-  {
-    id: 'budget', label: 'Gross / net',
-    headline: 'In 2025, Children’s Services had a gross budget of <strong>$1,672.5M</strong>. Toronto Public Library had <strong>$268.9M</strong>.',
-    evidence: 'After expected revenue, the order reverses. Children’s Services needs <strong>$94.8M</strong> net and Toronto Public Library <strong>$247.1M</strong>.',
-    short: 'After revenue, Toronto Public Library (<strong>$247.1M</strong>) exceeds Children’s Services (<strong>$94.8M</strong>).'
-  },
-  {
-    id: 'population', label: 'Per resident',
-    headline: 'There are <strong>35</strong> branches in lower-income areas, <strong>31</strong> in middle-income areas and <strong>34</strong> in higher-income areas.',
-    evidence: 'Per 10,000 residents, lower-income areas have <strong>0.344</strong> branches, middle areas <strong>0.334</strong> and higher areas <strong>0.417</strong>. The higher rate is 21% above the lower.',
-    short: 'Per 10,000 residents, branch rates are <strong>0.344</strong> (lower income), <strong>0.334</strong> (middle), <strong>0.417</strong> (higher).'
-  }
+// The verified October 2026 snapshot also prints when the bundled CSV is
+// unavailable. With data loaded, both charts read the same inventory and hours.
+const snapshot = [
+  { name: 'Lower', branches: 35, population: 1017630, count: 20 },
+  { name: 'Middle', branches: 31, population: 927875, count: 8 },
+  { name: 'Higher', branches: 34, population: 815785, count: 9 },
 ];
+
+function clock(value) {
+  const [hours, minutes] = value.split(':').map(Number);
+  return (hours % 12 || 12) + (minutes ? ':' + String(minutes).padStart(2, '0') : '') + (hours < 12 ? ' a.m.' : ' p.m.');
+}
+
+function closingNotes(model) {
+  const { actual, total } = getPrediction();
+  const friday = model ? model.at('Fri', 18 * 60).groups : snapshot;
+  const [lower, middle, higher] = ['Lower', 'Middle', 'Higher'].map(name => friday.find(row => row.name === name));
+  const physical = friday.reduce((sum, group) => sum + group.branches, 0);
+  const rate = (measure, group) => (10000 * group[measure] / group.population).toFixed(3);
+  const lowerStock = rate('branches', lower), higherStock = rate('branches', higher);
+  const otherWeeknights = ['Mon', 'Tue', 'Wed', 'Thu'];
+  const higherLeads = !model || otherWeeknights.every(day => {
+    const groups = model.at(day, 18 * 60).groups;
+    const top = groups.find(row => row.name === 'Higher');
+    return groups.every(row => row === top || top.rate > row.rate);
+  });
+  const workweek = higherLeads ? 'Higher-income areas have the highest rate at 6 p.m. Monday through Thursday.' : '';
+  const fortYork = model ? model.closing('Fort York', 'Fri') : '17:00';
+  const reference = model ? model.closing('Toronto Reference Library', 'Fri') : '20:30';
+  const fridayDoors = fortYork && reference
+    ? 'On Fridays, Fort York closes at <strong>' + clock(fortYork) + '</strong> and Toronto Reference Library stays open until <strong>' + clock(reference) + '</strong>'
+    : 'Which library door can you walk through at <strong>6 p.m. on Friday</strong>?';
+  const fridayComparison = 'At 6 p.m. Friday, lower-income areas have <strong>' + lower.count
+    + '</strong> branches scheduled open (<strong>' + rate('count', lower) + '</strong> per 10,000 residents). '
+    + 'Middle-income areas have <strong>' + middle.count + ' (' + rate('count', middle)
+    + ')</strong> and higher-income areas have <strong>' + higher.count + ' (' + rate('count', higher) + ')</strong>.';
+  const groupRates = [lower, middle, higher].map(group => rate('count', group)).join(' / ');
+  const groupCounts = [lower, middle, higher].map(group => group.count).join(' / ');
+  const fridaySummary = 'Friday at 6 p.m., <strong>' + groupCounts + '</strong> branches are scheduled open in lower-, middle- and higher-income areas '
+    + '(<strong>' + groupRates + '</strong> per 10,000).'
+    + (higherLeads ? ' Higher-income areas lead at 6 Monday–Thursday.' : '')
+    + (fortYork && reference ? ' Fort York closes at ' + clock(fortYork) + ' and the Reference Library at ' + clock(reference) : '');
+
+  return [
+    {
+      id: 'boundary', label: 'Boundaries',
+      headline: 'Toronto has <strong>' + physical + ' library branches</strong>.',
+      evidence: 'Toronto counts Fort York in <strong>Harbourfront-CityPlace</strong>. Across the city, <strong>' + actual + ' of ' + total + '</strong> neighbourhoods have no branch inside their boundary. Readers can cross those lines.',
+      short: '<strong>' + actual + ' of ' + total + '</strong> neighbourhoods have no branch inside their boundary.',
+    },
+    {
+      id: 'population', label: 'Per resident',
+      headline: 'Lower-income areas have <strong>' + lower.branches + '</strong> branches. Higher-income areas have <strong>' + higher.branches + '</strong>.',
+      evidence: 'Per 10,000 residents, lower-income areas have <strong>' + lowerStock + '</strong> branches and higher-income areas have <strong>' + higherStock + '</strong>.',
+      short: 'Lower-income areas have <strong>' + lower.branches + '</strong> branches, higher-income areas <strong>' + higher.branches + '</strong>. Per 10,000 residents, that’s <strong>' + lowerStock + '</strong> and <strong>' + higherStock + '</strong>.',
+    },
+    {
+      id: 'hours', label: 'Opening hours',
+      headline: fridayDoors,
+      evidence: fridayComparison + ' ' + workweek,
+      short: fridaySummary,
+    },
+  ];
+}
 
 export function renderLens(selector = '#closing-reveal') {
   const mount = document.querySelector(selector);
   if (!mount || mount.querySelector('.xray-note')) return;
   const id = mount.id || 'closing-reveal';
+  let model = null;
+  let subjects = closingNotes(model);
   mount.innerHTML = `
     <div class="xray-note">
       <fieldset class="xray-note__topics">
@@ -48,7 +92,7 @@ export function renderLens(selector = '#closing-reveal') {
       </div>
       <div class="xray-note__actions">
         <button type="button" class="xray-note__single" aria-controls="${id}-evidence" aria-expanded="false">Show evidence</button>
-        <button type="button" class="xray-note__showall" aria-controls="${id}-all" aria-expanded="false">Reveal all three</button>
+        <button type="button" class="xray-note__showall" aria-controls="${id}-all" aria-expanded="false">Show all three</button>
       </div>
       <span class="sr-only xray-note__status" role="status" aria-live="polite" aria-atomic="true"></span>
     </div>`;
@@ -98,14 +142,28 @@ export function renderLens(selector = '#closing-reveal') {
     single.setAttribute('aria-expanded', String(singleOpen));
     single.textContent = singleOpen ? 'Hide evidence' : 'Show evidence';
     showAll.setAttribute('aria-expanded', String(allOpen));
-    showAll.textContent = allOpen ? 'Return to headlines' : 'Reveal all three';
+    showAll.textContent = allOpen ? 'Reset to headlines' : 'Show all three';
   }
 
-  function writeSubject() {
+  function writeSubject(reset = true) {
     headline.querySelector('.xray-note__copy').innerHTML = subject.headline;
     under.querySelector('.xray-note__copy').innerHTML = subject.evidence;
     setEstimate();
-    display('headline');
+    if (reset) display('headline');
+  }
+
+  function refreshNotes(nextModel = model) {
+    const selectedId = subject.id;
+    subjects = closingNotes(nextModel);
+    model = nextModel;
+    subject = subjects.find(item => item.id === selectedId);
+    const entries = all.querySelectorAll('dd');
+    subjects.forEach((item, i) => {
+      const estimate = entries[i].querySelector('.xray-note__estimate');
+      entries[i].innerHTML = item.short;
+      if (estimate) entries[i].append(' ', estimate);
+    });
+    writeSubject(false);
   }
 
   function reveal(view) {
@@ -150,8 +208,10 @@ export function renderLens(selector = '#closing-reveal') {
   stage.addEventListener('pointercancel', stopInspecting);
   canInspect.addEventListener('change', stopInspecting);
   document.addEventListener('city:scene', stopInspecting);
-  document.addEventListener('city:prediction', setEstimate);
+  document.addEventListener('city:prediction', () => refreshNotes());
   writeSubject();
+  import('./branchHours.js').then(({ loadBranchHours }) => loadBranchHours()).then(refreshNotes)
+    .catch(() => { /* The printed notes already contain the verified snapshot. */ });
 }
 
 export { renderLens as initFinalReveal };

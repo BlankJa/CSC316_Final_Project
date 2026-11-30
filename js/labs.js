@@ -1,4 +1,6 @@
 // The in-scene chart is immediately usable. Its larger view is created on first open.
+import { showStoryDialog } from './dialogs.js';
+import { renderGrossNet } from './charts/grossNet.js';
 import { renderBudgetInset, renderRateInset } from './insets.js';
 import { renderTreemap } from './charts/treemap.js';
 import { libraryGroups, renderLibraryRates } from './charts/libraryRates.js';
@@ -20,45 +22,43 @@ function status(host, message, retry) {
   host.replaceChildren(wrapper);
 }
 
+// Both budget views share one verified set of service totals. A network failure
+// releases the cached request so the visible retry can fetch it again.
+const csvRequests = new Map();
+function loadRows(file) {
+  if (!csvRequests.has(file)) {
+    csvRequests.set(file, d3.csv(file, d3.autoType).catch(error => {
+      csvRequests.delete(file);
+      throw error;
+    }));
+  }
+  return csvRequests.get(file);
+}
+
 function connectLab({ inset, dialogId, hostId, csv, topic, renderInset, renderFull, activate, loaded }) {
-  const stage = document.getElementById(inset);
+  const stage = inset ? document.getElementById(inset) : null;
   const dialog = document.getElementById(dialogId);
   const full = document.getElementById(hostId);
-  if (!stage || !dialog || !full) return;
+  if (!dialog || !full || (inset && !stage)) return;
 
-  let rowsPromise;
   let chartPromise;
-  let launcher;
   let openVersion = 0;
-
-  function rows() {
-    if (!rowsPromise) {
-      rowsPromise = d3.csv(csv, d3.autoType).catch(error => {
-        rowsPromise = null;
-        throw error;
-      });
-    }
-    return rowsPromise;
-  }
 
   function chart() {
     if (!chartPromise) {
       status(full, 'Loading ' + topic + '…');
-      chartPromise = rows().then(data => renderFull(full, data)).catch(error => {
+      chartPromise = loadRows(csv).then(data => renderFull(full, data)).catch(error => {
         chartPromise = null;
-        rowsPromise = null;
         throw error;
       });
     }
     return chartPromise;
   }
 
-  async function show(detail, trigger) {
+  async function show(detail = {}, trigger, returnLabel) {
     const version = ++openVersion;
     if (!dialog.open) {
-      launcher = trigger || document.activeElement;
-      dialog.showModal();
-      dialog.querySelector('[data-close]')?.focus({ preventScroll: true });
+      showStoryDialog(dialog, trigger, returnLabel);
       document.dispatchEvent(new CustomEvent('city:cue', { bubbles: true, detail: { name: 'paper' } }));
     }
     try {
@@ -67,7 +67,7 @@ function connectLab({ inset, dialogId, hostId, csv, topic, renderInset, renderFu
     } catch (error) {
       if (dialog.open && version === openVersion) {
         chartPromise = null;
-        status(full, 'The ' + topic + ' could not be loaded.', () => show(detail, launcher));
+        status(full, 'The ' + topic + ' could not be loaded.', () => show(detail, trigger, returnLabel));
       }
       console.error('Chart detail could not load:', topic, error);
     }
@@ -76,24 +76,17 @@ function connectLab({ inset, dialogId, hostId, csv, topic, renderInset, renderFu
   async function loadInset() {
     status(stage, 'Loading ' + topic + '…');
     try {
-      const data = await rows();
+      const data = await loadRows(csv);
       renderInset(stage, data, show);
       loaded?.(data);
     } catch (error) {
-      rowsPromise = null;
       status(stage, 'The ' + topic + ' could not be loaded.', loadInset);
       console.error('Chart inset could not load:', topic, error);
     }
   }
 
-  dialog.addEventListener('close', () => {
-    if (dialog.open) return;
-    ++openVersion;
-    if (launcher?.isConnected && !document.querySelector('dialog[open]')) {
-      launcher.focus({ preventScroll: true });
-    }
-  });
-  return loadInset();
+  dialog.addEventListener('close', () => { if (!dialog.open) ++openVersion; });
+  return { show, ready: stage ? loadInset() : undefined };
 }
 
 export function initLabs() {
@@ -145,6 +138,14 @@ export function initLabs() {
     renderInset: renderBudgetInset, renderFull: renderTreemap,
     activate(controls, detail) { if (detail.service) controls.openReceipt(detail.service, false); },
   });
+  const grossNet = connectLab({
+    dialogId: 'gross-net-lab', hostId: 'gross-net-chart',
+    csv: 'data/operating_budget_2025.csv', topic: 'gross and net budget',
+    renderFull: renderGrossNet, activate(controls) { controls.setScope('all'); },
+  });
+  document.getElementById('compare-budget-net')?.addEventListener('click', event => {
+    grossNet?.show({}, event.currentTarget, 'Return to the budget ledger');
+  });
   const rates = connectLab({
     inset: 'rate-inset', dialogId: 'rates-lab', hostId: 'library-chart',
     csv: 'data/library_rates.csv', topic: 'branch comparison',
@@ -155,5 +156,23 @@ export function initLabs() {
       if (detail.group) controls.pinGroup(detail.group);
     },
   });
-  return Promise.all([budget, rates]);
+  document.addEventListener('city:open-budget-receipt', event => {
+    const source = document.querySelector('#gross-net-lab[open]');
+    if (source && event.detail?.service) {
+      const service = event.detail.service;
+      // The ledger is already the parent of this comparison. Restore it once,
+      // then open the matching expense receipt in that same ledger.
+      source.addEventListener('close', () => {
+        if (document.getElementById('budget-lab')?.open) budget?.show({ service });
+      }, { once: true });
+      source.close();
+    }
+  });
+  document.addEventListener('city:open-rates-lab', event => {
+    if (document.querySelector('#neighbourhood[open]')) {
+      rates?.show({ group: event.detail?.group, mode: normalized ? 'rate' : 'count' },
+        event.detail?.trigger || document.activeElement, 'Return to neighbourhood lookup');
+    }
+  });
+  return Promise.all([budget?.ready, rates?.ready]);
 }
