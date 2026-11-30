@@ -166,6 +166,14 @@
   .xray-note__all dt, .xray-note__all dd { display: inline; }
   .xray-note__all dt::after { content: " · "; }
 }
+@media (max-height: 680px) and (max-width: 730px) and (orientation: portrait) {
+  /* A small phone has room for one reading at a time. The introduction
+     returns with the headlines; the lookup and chapter controls stay in reach. */
+  .beat[data-beat="ending"]:has(.xray-note:is([data-view="single"],[data-view="all"])) .voice .line { display: none; }
+  .xray-note[data-view="headline"]:not([data-inspecting]) .xray-note__under { position: absolute; inset: 0; }
+  .xray-note[data-view="single"] .xray-note__copy { font-size: 1.13rem; line-height: 1.16; }
+  .xray-note__all dl > div { padding-block: .3rem; }
+}
 @media (forced-colors: active) {
   .xray-note { background: Canvas; color: CanvasText; --note-rule: CanvasText; }
   .xray-note__topics input:checked + span { text-decoration: underline; }

@@ -7,6 +7,7 @@ const BRANCH_DIRECTORY = 'https://tpl.ca/locations/';
 const NEIGHBOURHOOD_MAP = 'https://www.toronto.ca/city-government/data-research-maps/neighbourhoods-communities/neighbourhood-profiles/find-your-neighbourhood/';
 const INVENTORY = 'https://open.toronto.ca/dataset/library-branch-general-information/';
 const CHOICE_STORAGE = 'city-xray.fort-york-choice';
+const LOOKUP_STORAGE = 'city-xray.lookup-neighbourhood';
 
 function playCue(name) {
   document.dispatchEvent(new CustomEvent('city:cue', { detail: { name }, bubbles: true }));
@@ -30,10 +31,16 @@ function markDoor(mount, revisit, memory) {
   function showChoice() {
     const name = FORT_YORK.find((place) => place.id === choice)?.name;
     if (choiceStatus) choiceStatus.textContent = name ? 'Marked. We’ll come back to this door.' : '';
-    for (const note of [memory, retrospective]) {
-      if (!note) continue;
-      note.textContent = name ? `You marked ${name} at the first door.` : '';
-      note.hidden = !name;
+    if (memory) {
+      const district = 'Harbourfront-CityPlace';
+      const result = `Toronto counts this door in ${district}.`;
+      memory.textContent = name === district ? `Your mark was right. ${result}`
+        : name ? `You marked ${name}. ${result}` : result;
+      memory.hidden = false;
+    }
+    if (retrospective) {
+      retrospective.textContent = name ? `You marked ${name} at the first door.` : '';
+      retrospective.hidden = !name;
     }
   }
 
@@ -89,10 +96,12 @@ async function populateLookup(mount) {
       <option value="">Choose a Toronto neighbourhood</option>
     </select>
     <div class="local-lookup-result" role="status" aria-atomic="true"></div>
+    <button type="button" class="local-compare" aria-haspopup="dialog" aria-controls="rates-lab" hidden>Compare this income group <span aria-hidden="true">↗</span></button>
     <p class="local-lookup-links"><a href="${NEIGHBOURHOOD_MAP}">Find your neighbourhood</a><a href="${BRANCH_DIRECTORY}">Find a library near you</a></p>`;
 
   const selector = mount.querySelector('select');
   const result = mount.querySelector('[role="status"]');
+  const compare = mount.querySelector('.local-compare');
   try {
     const url = new URL('../data/neighbourhood_branch_counts.csv', import.meta.url);
     const response = await fetch(url);
@@ -102,15 +111,17 @@ async function populateLookup(mount) {
         id: row.neighbourhood_id,
         name: row.neighbourhood_name,
         count: Number(row.physical_branches),
+        group: row.income_group,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'en-CA'));
     const byId = new Map(rows.map((row) => [row.id, row]));
     selector.append(...rows.map((row) => new Option(row.name, row.id)));
     selector.disabled = false;
 
-    selector.addEventListener('change', () => {
+    function renderSelection() {
       const place = byId.get(selector.value);
       result.replaceChildren();
+      compare.hidden = !place?.group;
       if (!place) return;
       const count = document.createElement('strong');
       count.className = 'local-branch-count';
@@ -121,8 +132,31 @@ async function populateLookup(mount) {
       const method = document.createElement('p');
       method.className = 'local-lookup-note';
       method.textContent = 'October 2026 physical branch inventory. A branch across the boundary may be closer.';
-      result.append(summary, method);
+      result.append(summary);
+      if (place.group) {
+        const classification = document.createElement('p');
+        classification.className = 'local-lookup-group';
+        classification.textContent = `${place.group} income group by 2020 median household income.`;
+        result.append(classification);
+      }
+      result.append(method);
+    }
+
+    // Native dialog navigation preserves the DOM; restore the same choice after a reload as well.
+    try {
+      const saved = sessionStorage.getItem(LOOKUP_STORAGE);
+      if (byId.has(saved)) selector.value = saved;
+    } catch { /* The active page retains its selection without storage. */ }
+    renderSelection();
+
+    selector.addEventListener('change', () => {
+      renderSelection();
+      try { sessionStorage.setItem(LOOKUP_STORAGE, selector.value); } catch { /* Optional storage. */ }
       playCue('mark');
+    });
+    compare.addEventListener('click', () => {
+      const group = byId.get(selector.value)?.group;
+      if (group) document.dispatchEvent(new CustomEvent('city:open-rates-lab', { detail: { group, trigger: compare } }));
     });
   } catch {
     selector.hidden = true;

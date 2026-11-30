@@ -7,7 +7,6 @@ const SCENE_LEVELS = {
   coverage: [.43, .07, .05, .10],
   tracks:   [.58, .06, .64, .00],
   ledger:   [.37, .00, .08, .18],
-  net:      [.37, .00, .02, .14],
   atrium:   [.59, .00, .00, .54],
   residents:[.38, .00, .00, .20],
   door:     [.55, .24, .06, .18],
@@ -99,10 +98,10 @@ export function initAudio() {
     fade(buses.music, musicOn() ? music : 0, .15);
     for (let i = 1; i < STEMS.length; i++) {
       let level = Math.sqrt((1 - progress) * from[i] ** 2 + progress * to[i] ** 2);
-      if (fromScene === 'net' && toScene === 'atrium') {
+      if (fromScene === 'ledger' && toScene === 'atrium') {
         // Air from Yonge Street leaks through the entrance before the interior
         // absorbs it. Retracing the camera route retraces the acoustic space.
-        const threshold = Math.exp(-((progress-.57)**2)/.031);
+        const threshold = Math.exp(-((progress-.78)**2)/.011);
         if (STEMS[i] === 'waterfront') level += .32*threshold;
         if (STEMS[i] === 'room') level *= 1-.65*threshold;
       }

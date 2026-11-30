@@ -46,7 +46,7 @@ SHOTS = (
     Shot('Fort York rail corridor', 'fort-york-rail-corridor.mp4', 101, 1.875, .425, .50, 'contrast=1.035:saturation=.84:brightness=-.006'),
     Shot('509 Harbourfront', 'streetcar-queens-quay.mp4', 126, 1.875, .59, .32, 'contrast=1.035:saturation=.84:brightness=-.01'),
     Shot('Nathan Phillips Square', 'nathan-phillips-square.mp4', 54, 1.125, .44, .435, 'contrast=1.022:saturation=.88:brightness=.008'),
-    Shot('City Hall lobby and the library receipt', 'city-hall-receipt-pan.mp4', 156, 0, .53, .505, 'contrast=1.035:saturation=.82'),
+    Shot('City Hall lobby', 'city-hall-receipt-pan.mp4', 156, 0, .53, .505, 'contrast=1.035:saturation=.82'),
     Shot('Enter at 789 Yonge Street', 'library-threshold.mp4', 72, 0, .50, .48, 'contrast=1.025:saturation=.80'),
     Shot('Follow the atrium gallery', 'library-gallery-approach.mp4', 96, 0, .68, .76, 'contrast=1.018:saturation=.88'),
     Shot('Walk into the stacks', 'library-aisle-approach.mp4', 96, 0, .50, .70, 'contrast=1.023:saturation=.84'),
@@ -58,7 +58,7 @@ SHOTS = (
 
 # A story stop is a readable frame in a shot, not necessarily a cut boundary.
 CUES = (('water',42),('glass',165),('coverage',246),('tracks',340),('ledger',503),
-        ('net',581),('atrium',737),('residents',1111),('door',1169),('ending',1287))
+        ('atrium',737),('residents',1111),('door',1169),('ending',1287))
 
 def run(command):
     subprocess.run([str(a) for a in command], check=True)

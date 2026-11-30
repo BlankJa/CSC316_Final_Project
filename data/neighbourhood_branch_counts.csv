@@ -1,159 +1,159 @@
-neighbourhood_id,neighbourhood_name,physical_branches
-1,West Humber-Clairville,2
-2,Mount Olive-Silverstone-Jamestown,1
-3,Thistletown-Beaumond Heights,0
-4,Rexdale-Kipling,1
-5,Elms-Old Rexdale,0
-6,Kingsview Village-The Westway,0
-7,Willowridge-Martingrove-Richview,1
-8,Humber Heights-Westmount,0
-9,Edenbridge-Humber Valley,0
-10,Princess-Rosethorn,0
-11,Eringate-Centennial-West Deane,1
-12,Markland Wood,0
-13,Etobicoke West Mall,0
-15,Kingsway South,1
-16,Stonegate-Queensway,1
-18,New Toronto,1
-19,Long Branch,1
-20,Alderwood,1
-21,Humber Summit,1
-22,Humbermede,1
-23,Pelmo Park-Humberlea,0
-24,Black Creek,0
-25,Glenfield-Jane Heights,2
-27,York University Heights,0
-28,Rustic,0
-29,Maple Leaf,0
-30,Brookhaven-Amesbury,1
-31,Yorkdale-Glen Park,0
-32,Englemount-Lawrence,1
-33,Clanton Park,0
-34,Bathurst Manor,0
-35,Westminster-Branson,1
-36,Newtonbrook West,0
-37,Willowdale West,1
-38,Lansing-Westgate,0
-39,Bedford Park-Nortown,1
-40,St.Andrew-Windfields,0
-41,Bridle Path-Sunnybrook-York Mills,0
-42,Banbury-Don Mills,1
-43,Victoria Village,1
-44,Flemingdon Park,1
-46,Pleasant View,1
-47,Don Valley Village,1
-48,Hillcrest Village,1
-49,Bayview Woods-Steeles,0
-50,Newtonbrook East,0
-52,Bayview Village,1
-53,Henry Farm,0
-54,O`Connor Parkview,1
-55,Thorncliffe Park,1
-56,Leaside-Bennington,1
-57,Broadview North,0
-58,Old East York,1
-59,Danforth-East York,1
-60,Woodbine-Lumsden,0
-61,Taylor Massey,0
-62,East End Danforth,1
-63,The Beaches,1
-64,Woodbine Corridor,1
-65,Greenwood-Coxwell,1
-66,Danforth,0
-67,Playter Estates-Danforth,0
-68,North Riverdale,1
-69,Blake-Jones,1
-70,South Riverdale,2
-71,Cabbagetown-South St. James Town,0
-72,Regent Park,0
-73,Moss Park,1
-74,North St. James Town,1
-78,Kensington-Chinatown,2
-79,University,0
-80,Palmerston-Little Italy,1
-81,Trinity-Bellwoods,0
-83,Dufferin Grove,1
-84,Little Portugal,0
-85,South Parkdale,1
-86,Roncesvalles,0
-87,High Park-Swansea,2
-88,High Park North,1
-89,Runnymede-Bloor West Village,1
-90,Junction Area,1
-91,Weston-Pelham Park,1
-92,Corso Italia-Davenport,1
-94,Wychwood,1
-95,Annex,3
-96,Casa Loma,1
-97,Yonge-St. Clair,0
-98,Rosedale-Moore Park,2
-99,Mount Pleasant East,1
-100,Yonge-Eglinton,1
-101,Forest Hill South,0
-102,Forest Hill North,1
-103,Lawrence Park South,1
-105,Lawrence Park North,0
-106,Humewood-Cedarvale,0
-107,Oakwood Village,2
-108,Briar Hill-Belgravia,0
-109,Caledonia-Fairbank,0
-110,Keelesdale-Eglinton West,1
-111,Rockcliffe-Smythe,0
-112,Beechborough-Greenbrook,0
-113,Weston,1
-114,Lambton Baby Point,0
-115,Mount Dennis,1
-116,Steeles,1
-118,Tam O'Shanter-Sullivan,1
-119,Wexford/Maryvale,1
-120,Clairlea-Birchmount,2
-121,Oakridge,0
-122,Birchcliffe-Cliffside,1
-123,Cliffcrest,1
-124,Kennedy Park,0
-125,Ionview,1
-126,Dorset Park,1
-128,Agincourt South-Malvern West,0
-129,Agincourt North,1
-130,Milliken,1
-133,Centennial Scarborough,1
-134,Highland Creek,1
-135,Morningside,0
-136,West Hill,1
-138,Eglinton East,0
-139,Scarborough Village,0
-140,Guildwood,1
-141,Golfdale-Cedarbrae-Woburn,1
-142,Woburn North,0
-143,West Rouge,0
-144,Morningside Heights,0
-145,Malvern West,0
-146,Malvern East,2
-147,L'Amoreaux West,1
-148,East L'Amoreaux,0
-149,Parkwoods-O'Connor Hills,0
-150,Fenside-Parkwoods,1
-151,Yonge-Doris,0
-152,East Willowdale,0
-153,Avondale,0
-154,Oakdale-Beverley Heights,1
-155,Downsview,1
-156,Bendale-Glen Andrew,1
-157,Bendale South,1
-158,Islington,1
-159,Etobicoke City Centre,0
-160,Mimico-Queensway,1
-161,Humber Bay Shores,0
-162,West Queen West,0
-163,Fort York-Liberty Village,0
-164,Wellington Place,0
-165,Harbourfront-CityPlace,1
-166,St Lawrence-East Bayfront-The Islands,1
-167,Church-Wellesley,0
-168,Downtown Yonge East,0
-169,Bay-Cloverhill,0
-170,Yonge-Bay Corridor,1
-171,Junction-Wallace Emerson,1
-172,Dovercourt Village,0
-173,North Toronto,0
-174,South Eglinton-Davisville,0
+neighbourhood_id,neighbourhood_name,physical_branches,income_group
+1,West Humber-Clairville,2,Higher
+2,Mount Olive-Silverstone-Jamestown,1,Lower
+3,Thistletown-Beaumond Heights,0,Middle
+4,Rexdale-Kipling,1,Lower
+5,Elms-Old Rexdale,0,Middle
+6,Kingsview Village-The Westway,0,Lower
+7,Willowridge-Martingrove-Richview,1,Higher
+8,Humber Heights-Westmount,0,Middle
+9,Edenbridge-Humber Valley,0,Higher
+10,Princess-Rosethorn,0,Higher
+11,Eringate-Centennial-West Deane,1,Higher
+12,Markland Wood,0,Higher
+13,Etobicoke West Mall,0,Middle
+15,Kingsway South,1,Higher
+16,Stonegate-Queensway,1,Higher
+18,New Toronto,1,Lower
+19,Long Branch,1,Middle
+20,Alderwood,1,Higher
+21,Humber Summit,1,Middle
+22,Humbermede,1,Lower
+23,Pelmo Park-Humberlea,0,Higher
+24,Black Creek,0,Lower
+25,Glenfield-Jane Heights,2,Lower
+27,York University Heights,0,Lower
+28,Rustic,0,Lower
+29,Maple Leaf,0,Middle
+30,Brookhaven-Amesbury,1,Lower
+31,Yorkdale-Glen Park,0,Lower
+32,Englemount-Lawrence,1,Lower
+33,Clanton Park,0,Middle
+34,Bathurst Manor,0,Higher
+35,Westminster-Branson,1,Lower
+36,Newtonbrook West,0,Lower
+37,Willowdale West,1,Lower
+38,Lansing-Westgate,0,Higher
+39,Bedford Park-Nortown,1,Higher
+40,St.Andrew-Windfields,0,Higher
+41,Bridle Path-Sunnybrook-York Mills,0,Higher
+42,Banbury-Don Mills,1,Higher
+43,Victoria Village,1,Lower
+44,Flemingdon Park,1,Lower
+46,Pleasant View,1,Middle
+47,Don Valley Village,1,Middle
+48,Hillcrest Village,1,Middle
+49,Bayview Woods-Steeles,0,Higher
+50,Newtonbrook East,0,Middle
+52,Bayview Village,1,Middle
+53,Henry Farm,0,Middle
+54,O`Connor Parkview,1,Lower
+55,Thorncliffe Park,1,Lower
+56,Leaside-Bennington,1,Higher
+57,Broadview North,0,Lower
+58,Old East York,1,Higher
+59,Danforth-East York,1,Higher
+60,Woodbine-Lumsden,0,Higher
+61,Taylor Massey,0,Lower
+62,East End Danforth,1,Middle
+63,The Beaches,1,Higher
+64,Woodbine Corridor,1,Higher
+65,Greenwood-Coxwell,1,Higher
+66,Danforth,0,Higher
+67,Playter Estates-Danforth,0,Middle
+68,North Riverdale,1,Higher
+69,Blake-Jones,1,Middle
+70,South Riverdale,2,Higher
+71,Cabbagetown-South St. James Town,0,Lower
+72,Regent Park,0,Lower
+73,Moss Park,1,Lower
+74,North St. James Town,1,Lower
+78,Kensington-Chinatown,2,Lower
+79,University,0,Middle
+80,Palmerston-Little Italy,1,Middle
+81,Trinity-Bellwoods,0,Higher
+83,Dufferin Grove,1,Lower
+84,Little Portugal,0,Middle
+85,South Parkdale,1,Lower
+86,Roncesvalles,0,Middle
+87,High Park-Swansea,2,Higher
+88,High Park North,1,Middle
+89,Runnymede-Bloor West Village,1,Higher
+90,Junction Area,1,Higher
+91,Weston-Pelham Park,1,Middle
+92,Corso Italia-Davenport,1,Higher
+94,Wychwood,1,Middle
+95,Annex,3,Middle
+96,Casa Loma,1,Higher
+97,Yonge-St. Clair,0,Higher
+98,Rosedale-Moore Park,2,Higher
+99,Mount Pleasant East,1,Higher
+100,Yonge-Eglinton,1,Higher
+101,Forest Hill South,0,Higher
+102,Forest Hill North,1,Middle
+103,Lawrence Park South,1,Higher
+105,Lawrence Park North,0,Higher
+106,Humewood-Cedarvale,0,Middle
+107,Oakwood Village,2,Lower
+108,Briar Hill-Belgravia,0,Middle
+109,Caledonia-Fairbank,0,Middle
+110,Keelesdale-Eglinton West,1,Lower
+111,Rockcliffe-Smythe,0,Lower
+112,Beechborough-Greenbrook,0,Lower
+113,Weston,1,Lower
+114,Lambton Baby Point,0,Higher
+115,Mount Dennis,1,Lower
+116,Steeles,1,Middle
+118,Tam O'Shanter-Sullivan,1,Lower
+119,Wexford/Maryvale,1,Middle
+120,Clairlea-Birchmount,2,Middle
+121,Oakridge,0,Lower
+122,Birchcliffe-Cliffside,1,Middle
+123,Cliffcrest,1,Higher
+124,Kennedy Park,0,Lower
+125,Ionview,1,Lower
+126,Dorset Park,1,Lower
+128,Agincourt South-Malvern West,0,Middle
+129,Agincourt North,1,Middle
+130,Milliken,1,Middle
+133,Centennial Scarborough,1,Higher
+134,Highland Creek,1,Higher
+135,Morningside,0,Middle
+136,West Hill,1,Lower
+138,Eglinton East,0,Lower
+139,Scarborough Village,0,Lower
+140,Guildwood,1,Higher
+141,Golfdale-Cedarbrae-Woburn,1,Lower
+142,Woburn North,0,Lower
+143,West Rouge,0,Higher
+144,Morningside Heights,0,Higher
+145,Malvern West,0,Middle
+146,Malvern East,2,Middle
+147,L'Amoreaux West,1,Lower
+148,East L'Amoreaux,0,Middle
+149,Parkwoods-O'Connor Hills,0,Higher
+150,Fenside-Parkwoods,1,Lower
+151,Yonge-Doris,0,Lower
+152,East Willowdale,0,Higher
+153,Avondale,0,Middle
+154,Oakdale-Beverley Heights,1,Lower
+155,Downsview,1,Middle
+156,Bendale-Glen Andrew,1,Lower
+157,Bendale South,1,Middle
+158,Islington,1,Higher
+159,Etobicoke City Centre,0,Middle
+160,Mimico-Queensway,1,Middle
+161,Humber Bay Shores,0,Middle
+162,West Queen West,0,Higher
+163,Fort York-Liberty Village,0,Higher
+164,Wellington Place,0,Middle
+165,Harbourfront-CityPlace,1,Middle
+166,St Lawrence-East Bayfront-The Islands,1,Middle
+167,Church-Wellesley,0,Lower
+168,Downtown Yonge East,0,Lower
+169,Bay-Cloverhill,0,Lower
+170,Yonge-Bay Corridor,1,Lower
+171,Junction-Wallace Emerson,1,Middle
+172,Dovercourt Village,0,Middle
+173,North Toronto,0,Lower
+174,South Eglinton-Davisville,0,Middle

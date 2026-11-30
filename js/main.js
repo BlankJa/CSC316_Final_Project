@@ -1,10 +1,12 @@
-import { initScrollLanding } from './scroll-landing.js';
-import { initFilm, positionFilm, travelSeconds } from './film.js';
+import { initScrollLanding, nextReadingStop } from './scroll-landing.js';
+import { brakeFilm, canPlayJourney, initFilm, positionFilm, travelSeconds } from './film.js';
 import { initOpeningOptic } from './opening-optic.js';
 import { initPrediction } from './prediction.js';
 import { initFinalReveal } from './charts/lens.js';
+import { initBranchHours } from './charts/branchHours.js';
 import { initAudio } from './audio.js';
 import { initFieldNotes } from './field-notes.js';
+import { closeStoryDialogs, initDialogs } from './dialogs.js';
 import { initLabs } from './labs.js';
 import { paintWorld } from './motion.js';
 
@@ -21,15 +23,16 @@ const fade = (a, b, position) => smooth(clamp((position - a) / (b - a)));
 // after the important gesture in the film has become legible.
 const cueWindows = [
   [.14,.40,.59,.90], [.17,.39,.63,.92], [.17,.42,.60,.91],
-  [.15,.39,.60,.89], [.15,.43,.62,.92], [.14,.36,.60,.88],
+  [.15,.39,.60,.89], [.07,.28,.76,.96],
   [.17,.40,.89,.985], [.14,.39,.63,.92], [.16,.38,.76,.97],
 ];
-const crossingDurations = [4300,4100,4000,5200,4300,7900,15800,4700,4700];
+// Approximate film time for the still-image fallback before the edit has loaded.
+const crossingDurations = [4300,4100,4000,5200,9750,15800,4700,4700];
 // Brief location titles belong to the journey between distant addresses.
 const crossingLocations = new Map([
-  [3, 'Nathan Phillips Square · Toronto City Hall'],
-  [5, '789 Yonge Street · Toronto Reference Library'],
-  [7, 'Back to 190 Fort York Boulevard'],
+  ['tracks', { label: 'Nathan Phillips Square · Toronto City Hall', enter: [.32,.44], exit: [.67,.77] }],
+  ['ledger', { label: '789 Yonge Street · Toronto Reference Library', enter: [.48,.58], exit: [.70,.79] }],
+  ['residents', { label: 'Back to 190 Fort York Boulevard', enter: [.32,.44], exit: [.67,.77] }],
 ]);
 const locationTitle = document.getElementById('crossing-location');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,12 +50,11 @@ let painted = -1;
 let cancelLanding = () => {};
 let lastShown = -1;
 let lastReading = '';
-let scheduled = 0;
 let journey = null;
 let activeSections = new Set();
 let scrubbing = false;
-let wheelUntil = 0;
-let lastTick = 0;
+let gestureStop = null;
+const fastPace = 2.25;
 let lastCommandedY = Number.NaN;
 
 function movePage(y) {
@@ -102,7 +104,7 @@ function selectScene(i) {
 
 function cameraPosition(pagePosition) {
   const i = Math.floor(pagePosition);
-  if (!['net','residents','coverage'].includes(ids[i])) return pagePosition;
+  if (!['door','residents','coverage'].includes(ids[i])) return pagePosition;
   // Give the change of measure real reading distance in the same room. The
   // camera drifts throughout the hold and accelerates smoothly into the exit.
   const t = pagePosition - i;
@@ -122,7 +124,7 @@ function cameraPosition(pagePosition) {
 // A reading stop can spend extra scroll distance in the same short film shot.
 function readingPosition(camera) {
   const i = Math.floor(camera);
-  if (!['net','residents','coverage'].includes(ids[i])) return camera;
+  if (!['door','residents','coverage'].includes(ids[i])) return camera;
   if (camera-i <= .092) return i+(camera-i)/.20;
   let low = i+.46, high = i+1;
   for (let pass=0; pass<16; pass++) {
@@ -134,7 +136,7 @@ function readingPosition(camera) {
 }
 
 function readingState(scene, pagePosition) {
-  const id = ids[scene] === 'net' || ids[scene] === 'residents' ? ids[scene] : null;
+  const id = ids[scene] === 'door' || ids[scene] === 'residents' ? ids[scene] : null;
   // Trackpads can coast a few pixels backward after a stop. Give a turned
   // sheet a small return distance before reversing the printed measure.
   const threshold = lastReading === id + '1' ? .173 : .20;
@@ -145,24 +147,12 @@ function readingState(scene, pagePosition) {
   document.dispatchEvent(new CustomEvent('city:read', { detail: { id, phase } }));
 }
 
-function paint(force = false, nativeWheel = false, mode = 'play') {
-  if (!offsets.length) return;
-  const target = scrollPosition();
-  const now = performance.now();
-  const dt = Math.min(40, Math.max(5, now - lastTick));
-  lastTick = now;
-  let pagePosition = target;
-  // Standard mouse wheels move the document in discrete notches. Dampen
-  // only the camera. The native scroll bar, touch, keyboard and direct
-  // transport remain under immediate reader control.
-  if (nativeWheel && now < wheelUntil && !motion.matches && !journey && !scrubbing
-      && painted >= 0 && Math.abs(target-painted) < .8 && Math.abs(target-painted) > .0005) {
-    pagePosition = painted + (target-painted) * (1-Math.exp(-dt/60));
-    queuePaint();
-  }
-  if (!force && painted === pagePosition) return;
-  painted = pagePosition;
-  if (!positionFilm(cameraPosition(pagePosition), motion.matches, mode)) renderStory(pagePosition, force);
+function paint(force = false, mode = 'play') {
+  if (!offsets.length || journey) return;
+  const page = scrollPosition();
+  if (!force && painted === page) return;
+  painted = page;
+  if (!positionFilm(cameraPosition(page), motion.matches, mode)) renderStory(page, force);
 }
 
 function renderStory(pagePosition, force = false) {
@@ -173,9 +163,9 @@ function renderStory(pagePosition, force = false) {
   const phase = p - k;
   const reduced = motion.matches;
   if (locationTitle) {
-    const place = crossingLocations.get(k);
-    const ink = !reduced && place ? fade(.32,.44,phase)*(1-fade(.67,.77,phase)) : 0;
-    if (ink>.001 && locationTitle.textContent!==place) locationTitle.textContent=place;
+    const place = crossingLocations.get(ids[k]);
+    const ink = !reduced && place ? fade(...place.enter,phase)*(1-fade(...place.exit,phase)) : 0;
+    if (ink>.001 && locationTitle.textContent!==place.label) locationTitle.textContent=place.label;
     if (ink>.001 || !locationTitle.hidden) {
       locationTitle.hidden = ink<=.001;
       locationTitle.style.opacity = ink.toFixed(3);
@@ -197,10 +187,11 @@ function renderStory(pagePosition, force = false) {
     if (hasChart && !reduced) {
       // Keep the comparisons legible through the end of each spoken idea.
       // Their marks arrive after the location can be recognised.
-      const onLedger = ids[i] === 'ledger';
-      marks = i === k
-        ? 1 - fade(.15, onLedger ? .33 : .46, phase)
-        : fade(onLedger ? .69 : .93, onLedger ? .95 : .995, phase);
+      const chart = ids[i];
+      if (i === k) marks = 1 - fade(.15, chart === 'ledger' ? .33 : .46, phase);
+      else if (chart === 'ledger') marks = fade(.69, .95, phase);
+      else if (chart === 'door') marks = fade(.72, .95, phase);
+      else marks = fade(.93, .995, phase);
     }
     const opacity = Math.max(caption, marks);
     if (opacity <= .001) continue;
@@ -234,74 +225,148 @@ function renderStory(pagePosition, force = false) {
   }));
 }
 
-function queuePaint() {
-  if (!scheduled) scheduled = requestAnimationFrame(() => {
-    scheduled = 0;
-    paint(false, true);
-  });
+function takeNativeScroll() {
+  if (!offsets.length || Math.abs(window.scrollY - lastCommandedY) < 1) return false;
+  // Scrollbar drags, browser find, and assistive commands own their absolute
+  // position. Read it before the next decoded frame can write to the page.
+  lastCommandedY = window.scrollY;
+  discardJourney();
+  paint(true, 'scrub');
+  renderStory(painted);
+  return true;
 }
 
 function measure(keepPlace = false) {
-  const previous = painted;
   const y = window.scrollY;
   const bottom = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   offsets = anchors.map(anchor => Math.min(bottom, y + anchor.getBoundingClientRect().top));
-  if (keepPlace && !journey && !scrubbing && previous>=0 && Math.abs(offsetFor(previous)-window.scrollY)>2) {
-    movePage(offsetFor(previous));
-    paint(true,false,'jump');
+  if (journey) {
+    if (lastShown >= 0) movePage(offsetFor(lastShown));
+    return;
+  }
+  if (keepPlace && !scrubbing && painted >= 0 && Math.abs(offsetFor(painted) - y) > 2) {
+    movePage(offsetFor(painted));
+    paint(true, 'jump');
   } else paint(true);
 }
 
-function stopJourney() {
-  if (journey) cancelAnimationFrame(journey.frame);
+function discardJourney() {
+  if (journey?.frame) cancelAnimationFrame(journey.frame);
   journey = null;
 }
 
-// Short acceleration/deceleration at the ends, followed by steady walking
-// speed through the picture. A wheel release already has an initial velocity.
-function tripProgress(t,rolling) {
-  const ramp = .13;
-  const integrated = u => u*u*u*(1-u/2);
-  const scale = rolling ? 1-ramp/2 : 1-ramp;
-  if (t>1-ramp) return 1-ramp*integrated((1-t)/ramp)/scale;
-  if (!rolling && t<ramp) return ramp*integrated(t/ramp)/scale;
-  return (t-(rolling ? 0 : ramp/2))/scale;
+function stopJourney() {
+  if (!journey || journey.braking) return;
+  if (journey.native) {
+    journey.braking = true;
+    if (brakeFilm()) return;
+  }
+  discardJourney();
+  if (lastShown >= 0) {
+    movePage(offsetFor(lastShown));
+    paint(true, 'scrub');
+  }
 }
 
-function travel(p, animate = true, landing = false) {
-  stopJourney();
-  const destination = clamp(p, 0, last);
-  const origin = scrollPosition();
-  const distance = destination - origin;
-  const start = window.scrollY;
-  const end = offsetFor(destination);
-  if (!animate || motion.matches || Math.abs(distance) > 1.65 || Math.abs(start - end) < 4) {
-    movePage(end);
-    paint(true, false, scrubbing ? 'scrub' : 'jump');
+// A decoded frame is the clock for the page, the captions and the audio.
+// App-driven scrolling must never feed its new position back as a film target.
+function followFrame(page) {
+  painted = page;
+  movePage(offsetFor(page));
+  renderStory(page);
+}
+
+function onFilmFrame(camera, { arrived = false, failed = false } = {}) {
+  if (!offsets.length || (journey && takeNativeScroll())) return;
+  const page = readingPosition(camera);
+  if (!journey) {
+    renderStory(page);
     return;
   }
-  // Drive optical time across the shot. Driving page distance here would
-  // crawl through a reading hold, then rush the doorway at double speed.
-  const crossing = clamp(Math.floor(Math.min(destination, origin)), 0, last - 1);
-  const cameraFrom = cameraPosition(origin);
-  const cameraTo = cameraPosition(destination);
-  const duration = Math.max(520,
-    crossingDurations[crossing] * Math.abs(cameraTo-cameraFrom),
-    travelSeconds(cameraFrom,cameraTo)*970);
-  const trip = { frame: 0, started: null };
-  journey = trip;
+  const trip = journey;
+  if (!trip.native) return;
+  if (failed) {
+    if (trip.braking) { discardJourney(); return; }
+    startFallback(trip, true);
+    return;
+  }
+  const atDestination = arrived && Math.abs(camera - cameraPosition(trip.to)) < .00005;
+  followFrame(atDestination ? trip.to : page);
+  if (arrived && (trip.braking || atDestination)) discardJourney();
+}
+
+function elapsedFilmSeconds(from, to) {
+  const measured = travelSeconds(from, to);
+  if (measured > 0 || from === to) return measured;
+  let seconds = 0;
+  const start = Math.min(from, to), end = Math.max(from, to);
+  for (let i = Math.floor(start); i < Math.ceil(end); i++) {
+    seconds += crossingDurations[i] / 1000 * (Math.min(i + 1, end) - Math.max(i, start));
+  }
+  return seconds;
+}
+
+function startFallback(trip, stills = false) {
+  trip.native = false;
+  const from = cameraPosition(lastShown >= 0 ? lastShown : scrollPosition());
+  const to = cameraPosition(trip.to);
+  const direction = Math.sign(to - from);
+  let camera = from, speed = 0, then = performance.now();
   function tick(now) {
     if (journey !== trip) return;
-    if (trip.started === null) trip.started = now;
-    const t = clamp((now - trip.started) / duration);
-    const eased = tripProgress(t,landing);
-    const page = readingPosition(cameraFrom+(cameraTo-cameraFrom)*eased);
-    movePage(t===1 ? end : offsetFor(page));
-    paint();
-    if (t < 1) trip.frame = requestAnimationFrame(tick);
-    else journey = null;
+    if (!stills && canPlayJourney()) {
+      trip.native = true;
+      positionFilm(to, false, 'play', trip.pace);
+      return;
+    }
+    const dt = Math.min(.05, (now - then) / 1000);
+    then = now;
+    const remaining = elapsedFilmSeconds(camera, to);
+    // With only stills available, ease between the same story cues on a clock
+    // measured in film seconds. Each segment of the edit has a different length.
+    const limit = Math.min(trip.pace, Math.sqrt(2 * 1.5 * remaining));
+    speed += clamp(limit - speed, -1.5 * dt, 2 * dt);
+    let step = Math.max(0, speed * dt);
+    if (step >= remaining || remaining < .004) camera = to;
+    else while (step > 0 && camera !== to) {
+      const boundary = direction > 0 ? Math.min(Math.floor(camera) + 1, to) : Math.max(Math.ceil(camera) - 1, to);
+      const interval = elapsedFilmSeconds(camera, boundary);
+      if (step >= interval) { camera = boundary; step -= interval; }
+      else { camera += (boundary - camera) * step / interval; step = 0; }
+    }
+    followFrame(camera === to ? trip.to : readingPosition(camera));
+    positionFilm(camera, stills, 'play', trip.pace);
+    if (camera !== to) trip.frame = requestAnimationFrame(tick);
+    else {
+      discardJourney();
+      positionFilm(to, motion.matches, 'jump');
+    }
   }
   trip.frame = requestAnimationFrame(tick);
+}
+
+function travel(p, animate = true, pace = 1) {
+  const to = clamp(p, 0, last);
+  if (animate && journey && !journey.braking && journey.to === to && journey.pace === pace) return;
+  discardJourney();
+  if (!animate || motion.matches) {
+    movePage(offsetFor(to));
+    paint(true, scrubbing ? 'scrub' : 'jump');
+    return;
+  }
+  const trip = { to, pace, frame: 0, native: canPlayJourney(), braking: false };
+  journey = trip;
+  // Record the origin before any queued native scroll report can arrive.
+  lastCommandedY = window.scrollY;
+  if (trip.native) positionFilm(cameraPosition(to), false, 'play', pace);
+  else startFallback(trip);
+}
+
+function onGesture({ direction, fast }) {
+  const from = lastShown >= 0 ? lastShown : scrollPosition();
+  if (!fast || gestureStop === null) gestureStop = nextReadingStop(from, direction);
+  const destination = fast ? nextReadingStop(gestureStop, direction) : gestureStop;
+  travel(destination, true, fast ? fastPace : 1);
 }
 
 function go(i, record = true, animate = true) {
@@ -311,7 +376,7 @@ function go(i, record = true, animate = true) {
   if (record && location.hash !== hash) {
     try { history.pushState(null, '', hash); } catch { /* Native file viewers may restrict history. */ }
   }
-  travel(destination, animate);
+  travel(destination, animate && Math.abs(destination - scrollPosition()) <= 1.65);
 }
 
 function initTransport() {
@@ -342,7 +407,7 @@ function initTransport() {
     const value = Number(shuttle.value);
     const nearest = Math.round(value);
     if (Math.abs(value - nearest) < .13) go(nearest);
-    else queuePaint();
+    else paint();
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
@@ -356,11 +421,18 @@ function initTransport() {
     go(i);
   });
   const originalLinks = {
-    '#top':'#s-water', '#hook':'#s-coverage', '#rising-1':'#s-ledger', '#rising-2':'#s-net',
+    '#top':'#s-water', '#hook':'#s-coverage', '#rising-1':'#s-ledger',
+    '#rising-2':'#s-atrium', '#s-net':'#s-atrium',
     '#rising-3':'#s-residents', '#main-message':'#s-ending', '#solution':'#s-ending',
   };
+  let lookupFromHash = false;
   const restore = () => {
+    if (lookupFromHash && location.hash !== '#solution') closeStoryDialogs();
+    lookupFromHash = location.hash === '#solution';
     const hash = originalLinks[location.hash] || location.hash;
+    if (location.hash === '#s-net') {
+      try { history.replaceState(history.state, '', hash); } catch { /* Embedded viewers can restrict history. */ }
+    }
     const i = anchors.findIndex(anchor => '#' + anchor.id === hash);
     if (i >= 0) go(i, false, false);
     else if (!location.hash) go(0, false, false);
@@ -369,29 +441,31 @@ function initTransport() {
   window.addEventListener('popstate', restore);
   window.addEventListener('hashchange', restore);
   document.addEventListener('pointerdown', event => {
-    if (event.target.closest('button, a, input, select, dialog, [data-graspable]')) stopJourney();
+    if (event.target.closest('button, a, input, select, dialog, [role="slider"], [data-graspable]')) stopJourney();
   }, { passive: true, capture: true });
-  window.addEventListener('wheel', event => {
-    if (event.ctrlKey || event.target.closest?.('dialog')) return;
-    stopJourney();
-    wheelUntil = performance.now() + 420;
-  }, { passive: true });
-  window.addEventListener('touchstart', stopJourney, { passive: true });
   window.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || document.querySelector('dialog[open]')) return;
-    stopJourney();
     const target = event.target;
     if (target !== shuttle && target.closest('input,select,textarea,button,a,summary,[contenteditable="true"]')) return;
     const routes = { ArrowLeft: selected - 1, ArrowRight: selected + 1, Home: 0, End: last };
     if (target === shuttle) Object.assign(routes, { ArrowUp: selected + 1, ArrowDown: selected - 1 });
+    if (target !== shuttle && !motion.matches) {
+      const directions = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
+      if (event.key in directions) {
+        event.preventDefault();
+        if (!event.repeat) onGesture({ direction: directions[event.key], fast: false });
+        return;
+      }
+    }
     if (!(event.key in routes)) return;
     event.preventDefault();
     go(routes[event.key]);
   });
-  window.addEventListener('scroll', queuePaint, { passive: true });
+  window.addEventListener('scroll', takeNativeScroll, { passive: true });
   cancelLanding = initScrollLanding({
     position: scrollPosition,
-    moveTo: stop => travel(stop, true, true),
+    moveTo: stop => travel(stop),
+    onIntent: onGesture,
     reduced: () => motion.matches,
     programmatic: () => journey !== null || scrubbing || Math.abs(window.scrollY - lastCommandedY) < 1,
     blocked: () => scrubbing || Boolean(document.querySelector('dialog[open]')),
@@ -403,43 +477,10 @@ function initTransport() {
   };
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('pageshow', resize);
-  motion.addEventListener('change', () => { cancelLanding(); stopJourney(); lastShown = -1; paint(true); });
+  motion.addEventListener('change', () => { cancelLanding(); discardJourney(); lastShown = -1; paint(true, 'jump'); });
   measure();
   document.fonts?.ready.then(() => measure());
   if (location.hash) restore();
-}
-
-function initDialogs() {
-  let lastTrigger = null;
-  document.addEventListener('click', event => {
-    const close = event.target.closest('[data-close]');
-    if (close) { close.closest('dialog')?.close(); return; }
-    const trigger = event.target.closest('[data-open]');
-    if (!trigger) return;
-    const dialog = document.getElementById(trigger.dataset.open);
-    if (!dialog || dialog.open) return;
-    stopJourney();
-    // Keep the outside opener when following an optional note from a drawer.
-    const current = trigger.closest('dialog[open]');
-    if (current) current.close();
-    else lastTrigger = trigger;
-    dialog.showModal();
-    trigger.setAttribute('aria-expanded', 'true');
-    dialog.querySelector('[data-close]')?.focus({ preventScroll: true });
-  });
-  document.querySelectorAll('dialog').forEach(dialog => {
-    dialog.addEventListener('click', event => {
-      if (event.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-    });
-    dialog.addEventListener('close', () => {
-      document.querySelectorAll('[data-open="' + dialog.id + '"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
-      if (dialog.classList.contains('chart-lab') || document.querySelector('dialog[open]')) return;
-      if (lastTrigger && !lastTrigger.closest('[inert]')) lastTrigger.focus({ preventScroll: true });
-      lastTrigger = null;
-    });
-  });
 }
 
 function initChecklist() {
@@ -461,15 +502,16 @@ function initChecklist() {
 }
 
 function start() {
-  initDialogs();
+  initDialogs(stopJourney);
   initAudio();
   initFieldNotes();
   initPrediction();
   initFinalReveal();
-  initFilm(camera => renderStory(readingPosition(camera)));
+  initFilm(onFilmFrame);
   initOpeningOptic();
   initChecklist();
   initLabs();
+  initBranchHours();
   initTransport();
 }
 

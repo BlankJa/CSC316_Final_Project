@@ -3,11 +3,11 @@ import { initHarbour, positionHarbour } from './harbour.js';
 import { ReelPlayer } from './reel-player.js';
 
 const root = new URL('../assets/film/',import.meta.url);
-const ids = ['water','glass','coverage','tracks','ledger','net','atrium','residents','door','ending'];
+const ids = [...document.querySelectorAll('[data-beat]')].map(section => section.dataset.beat);
 const portrait = matchMedia('(max-width:730px) and (orientation:portrait)');
 const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
 let stage, player, edit, poster, posterSource, render;
-let requested = 0, reduced = false, stillId = null, stamp = '', lastFocus = '';
+let requested = 0, pace = 1, reduced = false, stillId = null, stamp = '', lastFocus = '';
 
 function address(file) {
   const url = new URL(file,root);
@@ -46,9 +46,9 @@ function interval(keys,time) {
   return {i,a,b,t:clamp((time-a.time)/(b.time-a.time),0,1)};
 }
 
-function present(time,failed=false) {
+function present(time,failed=false,arrived=false) {
   const {i,t} = interval(edit.stops,time);
-  const p = failed ? requested : i+t;
+  const p = i+t;
   if (failed) showStill(ids[Math.round(p)]);
   let focus = '50%';
   if (!portrait.matches && edit.focusKeys?.length>1) {
@@ -59,7 +59,7 @@ function present(time,failed=false) {
   positionHarbour(p,failed || reduced,portrait.matches);
   // Captions, geographic ink and sound follow the presented film. A slow
   // decoder can never leave the next headline hanging over the previous shot.
-  render(p);
+  render(p,{arrived,failed});
 }
 
 function loadEdition() {
@@ -68,11 +68,23 @@ function loadEdition() {
     address(name+'.mp4'),edit.duration,portrait.matches);
 }
 
-export function positionFilm(value,still,mode='play') {
+export function canPlayJourney() {
+  return !!edit && !!player?.available();
+}
+
+export function brakeFilm() {
+  if (!canPlayJourney()) return false;
+  const {i,t} = interval(edit.stops,player.brake());
+  requested = i+t;
+  return true;
+}
+
+export function positionFilm(value,still,mode='play',speed=1) {
   requested = clamp(value,0,ids.length-1);
   reduced = still;
+  pace = speed;
   if (!player || !edit) {
-    if (poster && posterSource && requested>=.5 && requested<8.7) showStill(ids[Math.round(requested)]);
+    if (poster && posterSource) showStill(ids[Math.round(requested)]);
     positionHarbour(requested,still,portrait.matches);
     return false;
   }
@@ -89,7 +101,7 @@ export function positionFilm(value,still,mode='play') {
     showStill(ids[Math.round(requested)]);
     delete stage.dataset.ready;
   }
-  player.setTarget(frameAt(requested),mode!=='play');
+  player.setTarget(frameAt(requested),mode!=='play',pace);
   return mode!=='jump' && stage.hasAttribute('data-ready');
 }
 
@@ -101,7 +113,7 @@ export async function initFilm(presentStory) {
   const reverse = document.getElementById('return-film');
   if (!forward || !reverse || !posterSource) return;
   render = presentStory;
-  initHarbour();
+  initHarbour(ids.length - 1);
   try {
     const response = await fetch(new URL('edit.json',root));
     if (!response.ok) return;
@@ -122,6 +134,18 @@ export async function initFilm(presentStory) {
     edit = sequence;
   } catch { return; }
   player = new ReelPlayer(stage,forward,reverse,present);
-  portrait.addEventListener('change',() => positionFilm(requested,reduced,'jump'));
+  portrait.addEventListener('change',() => {
+    if (reduced || player.lastPresentation < 0) {
+      positionFilm(requested,reduced,'jump',pace);
+      return;
+    }
+    // Register the new crop on the frame actually seen before rotating.
+    const from = player.lastPresentation;
+    const {i,t} = interval(edit.stops,from);
+    showStill(ids[Math.round(i+t)]);
+    loadEdition();
+    player.setTarget(from,true,pace);
+    player.setTarget(frameAt(requested),false,pace);
+  });
   positionFilm(requested,reduced);
 }
