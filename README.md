@@ -1,22 +1,32 @@
 # City X-ray
 
-*Look beneath the headline.* Toronto has 100 physical library branches. What does that number tell a resident looking for an open door after work? Start outside Fort York, see where libraries fit in the City Hall budget, then walk into Toronto Reference Library. On the way back to Fort York, compare how many residents share the branches and which doors are scheduled to be open on a Friday evening.
+CSC316 final project, University of Toronto. Created by Ken Chen, Connie Guo and Jacob Zhou.
 
-## Live Website
+Toronto has 100 physical library branches. If you finish work at six on Friday, which ones could you still visit? This interactive story follows the Fort York branch to City Hall’s budget, into Toronto Reference Library and back to Fort York. Readers compare branch locations, the populations of the neighbourhoods that share them and posted opening hours.
 
-**[Live Website URL]** — GitHub Pages is not enabled for this repository. Use the local preview below.
+GitHub Pages has not yet been enabled for this repository. The instructions below launch the local version.
 
-## Run locally
+## Run the submitted project
 
-Run this command from the directory containing `index.html`.
+1. Extract the entire ZIP. Open a terminal in the folder containing `index.html`, `scripts/`, `data/` and `assets/`.
+2. Start the included server with Python 3. On macOS or Linux, run `python3 scripts/serve_local.py`. On Windows, run `py scripts/serve_local.py`. On macOS you can also double-click **Open_City_Xray.command**.
+3. The server opens the story in your default browser and prints its local address. If a tab does not open, paste that address into a current browser with H.264 video support. Keep the terminal open while viewing and press Ctrl+C to stop.
 
-```sh
-python3 scripts/serve_local.py
-```
+The server serves the chart data over HTTP and supports byte-range requests for seeking through the film. Fonts, D3, data, audio and both film orientations ship with the project. The local preview works offline after extraction.
 
-The server opens the site in your default browser and prints its local address. Leave the terminal open while reading. Press Ctrl+C to stop. On Windows, use `py scripts/serve_local.py`. On macOS, double-clicking **Open_City_Xray.command** runs the same preview.
+## Libraries and tools
 
-Viewing requires Python 3 and a modern browser with H.264 video support. The local server supports byte-range requests for seeking through the film. The site ships its fonts, audio, artwork, video, cleaned data and D3 v7.9.0 in [assets/vendor/d3.v7.min.js](assets/vendor/d3.v7.min.js). Browser ES modules, Canvas 2D, SVG, HTML video and the Web Audio API handle the rest. There is no package-install or build step to view it.
+| Task | Software used |
+| --- | --- |
+| View the story | Python 3 standard library for the local server. The browser runs the included [D3 v7.9.0](assets/vendor/d3.v7.min.js) and native JavaScript modules. The charts use HTML and SVG, the magnifier and route overlay use Canvas 2D, and sound uses the Web Audio API. |
+| Rebuild the five cleaned CSVs (optional) | Python 3 and openpyxl 3.1.5, with the original budget, branch and census snapshots. The [data dictionary and rebuild instructions](data/README.md) give the input filenames, commands, field definitions and units. |
+| Rebuild the films (optional) | FFmpeg, NumPy and Pillow for the documentary edits, plus OpenCV for the harbour loop. The finished films are included for playback. |
+
+## Three interactions to try
+
+1. **Inspect a budget.** In **Scenes → The $100 receipt**, open the full ledger and choose **Salaries** in the spending lens. Each tile keeps its area for the service’s total budget. The hatched area shows the share budgeted for salaries. Select a service to see its itemized expenses.
+2. **Compare a weekday evening.** In **Which doors stay open?**, move Friday’s clock from 4 p.m. to 6 p.m. The citywide count drops from 93 to 37 scheduled branches. Switch to Thursday at 6 p.m. and compare which income group has the most open branches per 10,000 residents.
+3. **Follow one neighbourhood across two views.** In **Your neighbourhood**, select **Find my neighbourhood**, choose **Harbourfront-CityPlace**, then **Compare this income group**. The population chart opens with the middle-income group selected. Its rate describes the whole group, while the lookup gives the individual neighbourhood’s branch count.
 
 ## Explore the nine scenes
 
@@ -51,7 +61,7 @@ File schemas, source links, snapshot dates and commands for rebuilding the five 
 | `js/audio.js`, `assets/audio/` | Score, ambience and interaction sounds |
 | `assets/art/`, `assets/film/`, `assets/photos/` | Editable harbour illustration, shipped playback media, source credits and photographs |
 
-The site plays the finished films in `assets/film/`. To rebuild the documentary edit from its individual source clips, run the following commands from the repository root. They create a separate checkout of the revision containing the source selects, photographs and matching edit scripts. [Production archive at 7a03248](https://github.com/BlankJa/CSC316_Final_Project/tree/7a032482eaeec7872046f1f200ff90a4484f595b)
+The site plays the finished films in `assets/film/`. To rebuild the archived documentary masters from their source clips, run the following commands from a Git clone of the repository. They open a separate checkout of the revision containing the source footage and matching edit scripts. [Production archive at 7a03248](https://github.com/BlankJa/CSC316_Final_Project/tree/7a032482eaeec7872046f1f200ff90a4484f595b)
 
 ```sh
 git worktree add --detach ../city-xray-film-archive 7a03248
@@ -61,5 +71,3 @@ python3 scripts/build_motion_editions.py
 ```
 
 These commands rebuild the archive’s landscape and portrait masters and 48 fps forward/reverse editions. They require Python 3, Pillow, NumPy and FFmpeg with libx264 and the `minterpolate` filter. The current site distributes compressed playback copies. The separate harbour loop can be rebuilt in the current checkout with `python3 scripts/build_harbour_loop.py assets/art/waterfront-night.webp assets/film/harbour-night-wide.mp4 --width 1920`. That script also uses OpenCV. For the smaller edition use `harbour-night-mobile.mp4` as the output filename under `assets/film/` and a width of 1280.
-
-Ken Chen, Connie Guo and Jacob Zhou · CSC316 · University of Toronto
