@@ -1,6 +1,6 @@
 # Data files
 
-The site reads these cleaned exports directly. To regenerate the five CSVs, use the three verified source snapshots described below.
+The site reads these cleaned exports directly. To regenerate all six files, use the three verified source snapshots described below.
 
 | File | Grain | Readers and uses |
 | --- | --- | --- |
@@ -11,11 +11,11 @@ The site reads these cleaned exports directly. To regenerate the five CSVs, use 
 | [neighbourhood_branch_counts.csv](neighbourhood_branch_counts.csv) | 158 named neighbourhoods | [local-story.js](../js/local-story.js) uses the branch count for the lookup and `income_group` to open that group in the rates chart. |
 | [branch_hours.csv](branch_hours.csv) | One scheduled interval or closure record per branch and day | [branchHours.js](../js/charts/branchHours.js) counts branches scheduled to be open at a selected weekday and time. It uses the group populations in [library_rates.csv](library_rates.csv) for its rates. |
 
-[lens.js](../js/charts/lens.js) recaps the boundary count, branches per resident and Friday evening schedules. The optional gross/net comparison remains available from the budget ledger.
+[lens.js](../js/charts/lens.js) recaps the boundary count, branches per resident and Friday evening schedules. The optional gross/net comparison remains available from the budget ledger. [route-geometry.js](../js/route-geometry.js) embeds the neighbourhood outlines and streetcar line described under [Route geometry](#route-geometry).
 
 ## Rebuild the data
 
-From the repository root, place the three raw files in `data/raw/`. A Git clone contains the cleaned exports. The team’s `City-Xray-M8-Packet.zip` contains the exact three raw files under `sources/website/data/raw/`. Their official download links are in the budget and library sections below. Both cleaners verify SHA-256 digests before processing. A newer branch inventory downloaded from the same URL may have a different digest.
+The raw files are not stored in the repository or the submission package. From the repository root, download the three files from the official links in the budget and library sections below and save them in `data/raw/` under the filenames given there. Both cleaners verify SHA-256 digests before processing, so a file that no longer matches the pinned snapshot stops the rebuild instead of changing the results. On 30 November 2026 all three official downloads still matched.
 
 ```sh
 python3 -m pip install openpyxl==3.1.5
@@ -23,7 +23,7 @@ python3 scripts/clean_operating_budget.py
 python3 scripts/clean_library_rates.py
 ```
 
-The first command after installation writes both budget CSVs and checks the eight gross totals against published controls. The second writes the income-group rates, neighbourhood counts and branch schedule from the same branch inventory and neighbourhood join. The citywide controls are 100 physical branches and 69 neighbourhoods without one. To fetch the original budget workbook directly, use `python3 scripts/clean_operating_budget.py --download`. To read the library and Census snapshots from another folder, use `python3 scripts/clean_library_rates.py --raw PATH`.
+The first command after installation writes both budget CSVs and checks the eight gross totals against published controls. The second writes `hook_summary.json`, the income-group rates, neighbourhood counts and branch schedule from the same branch inventory and neighbourhood join. The citywide controls are 100 physical branches and 69 neighbourhoods without one. To fetch the original budget workbook directly, use `python3 scripts/clean_operating_budget.py --download`. To read the library and Census snapshots from another folder, use `python3 scripts/clean_library_rates.py --raw PATH`.
 
 ## hook_summary.json
 
@@ -33,7 +33,7 @@ The first command after installation writes both budget CSVs and checks the eigh
 | `without_branch` | Neighbourhoods with no physical branch inside their boundaries (count) | 69 |
 | `branches` | Physical Toronto Public Library branches (count) | 100 |
 
-The hook is a published summary. It can be checked against the neighbourhood CSV by counting rows, counting rows with zero branches and summing `physical_branches`.
+[clean_library_rates.py](../scripts/clean_library_rates.py) derives these counts from the neighbourhood lookup: the number of rows in `neighbourhood_branch_counts.csv`, the rows with zero branches and the sum of `physical_branches`.
 
 ## operating_budget_2025.csv
 
@@ -128,15 +128,29 @@ The seven branches outside the 4 p.m. count comprise the six closed throughout t
 
 At 6 p.m. on Friday, the population-adjusted rates are 0.197, 0.086 and 0.110 scheduled branches per 10,000 residents for the Lower, Middle and Higher groups. The Lower group now exceeds the Higher group. At 6 p.m. on each of Monday through Thursday the Higher group still exceeds the Lower group. The weekday and time are part of the finding.
 
+## Route geometry
+
+[route-geometry.js](../js/route-geometry.js) holds a static snapshot of three exports. [motion.js](../js/motion.js) draws them for the Fort York and Queens Quay scenes: the two neighbourhood outlines, the boundary segment traced between them and the 509 streetcar line. Coordinates are WGS84 longitude and latitude from City of Toronto GIS services. No other processing is applied.
+
+| Export | Source layer | Query and selection |
+| --- | --- | --- |
+| `neighbouringAreas` | [Neighbourhood 2022, 158-model](https://gis.toronto.ca/arcgis/rest/services/cot_geospatial26/FeatureServer/71) | `AREA_SHORT_CODE IN ('163','165')` with `outSR=4326`, `maxAllowableOffset=0.0001` and `geometryPrecision=5`. Each outline is the returned ring in reverse order: 163 is Fort York-Liberty Village and 165 is Harbourfront-CityPlace. |
+| `sharedBoundary` | Derived | Points 66 to 69 of the area 163 outline, the run from the lakeshore to Bathurst near the Fort York branch. |
+| `harbourfrontLine` | [TTC Streetcar Route](https://gis.toronto.ca/arcgis/rest/services/cot_geospatial7/FeatureServer/12) | `ROUTE_SHORT_NAME='509'` with `outSR=4326`, `maxAllowableOffset=0.00004` and `geometryPrecision=5`. The line is points 14 to 31 of the first returned path, eastbound from Fleet Street at Bathurst along Queens Quay to the Union loop. |
+
+On 30 November 2026 these queries returned the embedded coordinates exactly.
+
 ## Sources
 
-All from [City of Toronto Open Data](https://open.toronto.ca/).
+The first three sources in the table are [City of Toronto Open Data](https://open.toronto.ca/) datasets published under the [Open Government Licence – Toronto](https://open.toronto.ca/open-data-licence/). The neighbourhood boundaries and the 509 route come from the City’s public GIS services. The route layer is built from Toronto Transit Commission data. Neither GIS service states a licence.
 
 | Data | Years | Link |
 |---|---|---|
 | Operating budget | 2025 approved | [Budget - Operating Budget Program Summary by Expenditure Category](https://open.toronto.ca/dataset/budget-operating-budget-program-summary-by-expenditure-category/) |
 | Library branch inventory | Downloaded October 2026 | [Library Branch General Information](https://open.toronto.ca/dataset/library-branch-general-information/) |
 | Neighbourhood Profiles | 2021 Census population, 2020 household income | [Neighbourhood Profiles](https://open.toronto.ca/dataset/neighbourhood-profiles/) |
+| Neighbourhood boundaries | 158-neighbourhood model; snapshot matched 30 November 2026 | [Neighbourhood 2022 layer](https://gis.toronto.ca/arcgis/rest/services/cot_geospatial26/FeatureServer/71) |
+| TTC streetcar routes | Route 509 Harbourfront; snapshot matched 30 November 2026 | [TTC Streetcar Route layer](https://gis.toronto.ca/arcgis/rest/services/cot_geospatial7/FeatureServer/12) |
 
 ## Limitations
 
