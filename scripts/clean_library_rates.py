@@ -1,7 +1,8 @@
-"""Build the income-group rates, neighbourhood lookup and regular branch hours from verified Toronto snapshots."""
+"""Build the hook summary, income-group rates, neighbourhood lookup and regular branch hours from verified Toronto snapshots."""
 import argparse
 import csv
 import hashlib
+import json
 import re
 import statistics
 from pathlib import Path
@@ -156,6 +157,10 @@ def main():
             writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
+    summary = dict(neighbourhoods=len(lookup),
+                   without_branch=sum(row["physical_branches"] == 0 for row in lookup),
+                   branches=sum(row["physical_branches"] for row in lookup))
+    (DATA / "hook_summary.json").write_bytes((json.dumps(summary, separators=(",", ":")) + "\n").encode("utf-8"))
     closed = sum(not b["open"] for b in branches)
     print(f"Verified {len(branches)} physical branches ({closed} closed) across {len(hoods)} neighbourhoods"
           f" and wrote {len(hours)} regular-hours records.")

@@ -2,7 +2,7 @@
 // City of Toronto, Neighbourhoods (158-model) and TTC Streetcar Route.
 // https://gis.toronto.ca/arcgis/rest/services/cot_geospatial26/FeatureServer/71
 // https://gis.toronto.ca/arcgis/rest/services/cot_geospatial7/FeatureServer/12
-// https://open.toronto.ca/open-data-license/
+// https://open.toronto.ca/open-data-licence/
 // City queries use maximum offsets of 0.00010 degrees for neighbourhoods
 // and 0.00004 degrees for the route, returned to five decimal places.
 export const neighbouringAreas = [

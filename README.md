@@ -44,5 +44,5 @@ At City Hall, the library accounts for $2.75 of every $100 in the combined 2025 
 ## Libraries and data
 
 - The website uses [D3.js 7.9.0](assets/vendor/d3.v7.min.js) for the interactive charts. The story also uses native JavaScript modules, SVG, Canvas 2D, HTML video and the Web Audio API.
-- Rebuilding the data requires Python 3 and **openpyxl 3.1.5**. The [data dictionary](data/README.md) covers the field definitions, sources, original input files and commands to regenerate the five CSVs.
+- Rebuilding the data requires Python 3 and **openpyxl 3.1.5**. The [data dictionary](data/README.md) covers the field definitions, sources, download links for the original input files and the commands to regenerate all six data files.
 - The [archived production notes](https://github.com/BlankJa/CSC316_Final_Project/blob/a2abd6a80aea0444e0f2397f5b4fab4c70c5215b/README.md#edit-and-rebuild) list the source clips, tools and commands used to produce the included films.
